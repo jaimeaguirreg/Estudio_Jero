@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Misión Galaxia 5.º</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1230;--card:#1b2150;--ink:#f4f6ff;--mut:#b7bee8;--a:#ffd24a;--b:#46d9c4;--ko:#ff7d8f;--line:#333c7a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#26306e,var(--bg) 55%) fixed,var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif}
+h1,h2,h3{font-family:'Baloo 2',Nunito,sans-serif;line-height:1.2;margin:.6em 0 .35em}h1{font-size:2rem;color:var(--a)}
+#hud{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:8px 14px;background:#0b0f28ee;border-bottom:1px solid var(--line)}
+.ava{font-size:30px;background:none;border:0;cursor:pointer}.lvl{flex:1;min-width:0}.lvl small{color:var(--mut)}.stat{background:var(--card);border-radius:20px;padding:5px 12px;font-weight:800;white-space:nowrap}
+main{max-width:860px;margin:auto;padding:14px 14px 80px}
+.bar{height:10px;background:#0a0d24;border-radius:9px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--a));transition:width .4s}
+.hero{text-align:center}.now{background:#2b3475;border-radius:14px;padding:12px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}.win{border-color:var(--a);text-align:center}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.65}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.btn{background:var(--a);color:#1b1640;border:0;border-radius:12px;padding:10px 16px;font-weight:800}.btn.alt{background:#34408c;color:var(--ink)}.btn.big{font-size:1.2rem;padding:14px 26px}.btn.danger{background:var(--ko);margin-top:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.foot{justify-content:center}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.planet{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 6px}.planet small{color:var(--mut);font-size:.78rem}
+.planet.today{border-color:var(--a);box-shadow:0 0 18px #ffd24a77}.planet.done{border-color:var(--b)}.planet.lock{opacity:.55}
+.orb{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:800 1.4rem 'Baloo 2',sans-serif;background:radial-gradient(circle at 30% 30%,hsl(var(--h) 90% 75%),hsl(var(--h) 65% 38%))}
+.pickA{font-size:26px;background:#0a0d24;border:2px solid transparent;border-radius:12px;padding:4px 8px}.pickA.on{border-color:var(--a)}.reward{color:var(--a);font-weight:800}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.badge{background:var(--card);border-radius:14px;padding:10px;text-align:center;display:flex;flex-direction:column;opacity:.4;filter:grayscale(1)}.badge.on{opacity:1;filter:none;border:2px solid var(--a)}.badge span{font-size:30px}.badge small{color:var(--mut)}
+.mission{width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin:8px 0}.mission.done{border-color:var(--b)}.ic{font-size:34px}.mt{flex:1;display:flex;flex-direction:column;min-width:0}.mt small{color:var(--mut)}.state{font-weight:800;color:var(--a)}
+.pause{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:2px dashed var(--line);border-radius:14px;padding:8px 14px;color:var(--mut)}
+.timer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#0a0d24;border-radius:14px;padding:10px 14px}.timer .bar{flex-basis:100%}.clock{font:800 1.8rem 'Baloo 2',monospace;font-variant-numeric:tabular-nums}
+.read{font-size:1.12rem;line-height:1.8}.lesson{font-size:1.08rem}.sec{color:var(--b);margin-top:1.2em}
+.q{border-top:1px solid var(--line);padding:12px 0}.qt{font-weight:800;margin-bottom:8px}.qt span{display:inline-block;min-width:28px;text-align:center;background:#34408c;border-radius:8px;margin-right:4px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opt{background:#0f1438;border:2px solid var(--line);border-radius:12px;padding:9px 14px;text-align:left}.opt.right{border-color:var(--b);background:#135a57;opacity:1}.opt.bad{border-color:var(--ko)}
+input[type=text],textarea{background:#0a0d24;border:2px solid var(--line);border-radius:12px;padding:9px 12px}input[type=text]{width:210px;max-width:100%}input.wide,textarea{width:100%}
+.q.ok .fb{color:var(--b)}.q.ko .fb,.fb{color:var(--a)}.fb{font-weight:700;min-height:1.2em;margin-top:5px}.secret{font-size:1.1rem}summary{cursor:pointer;color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.chk input{width:22px;height:22px;flex:none}.count{color:var(--mut)}
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.word{display:flex;flex-direction:column;background:#0f1438;border:2px solid var(--line);border-radius:12px;padding:8px}.word small{color:var(--mut)}
+.memo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mc{min-height:70px;background:#34408c;border:2px solid var(--line);border-radius:12px;font-weight:800;font-size:.9rem;overflow-wrap:anywhere;padding:4px}.mc.up{background:#0a0d24}.mc.hit{background:#135a57;border-color:var(--b)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}td,th{border:1px solid var(--line);padding:6px;text-align:left}.warn{color:var(--ko)}
+#toasts{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px);pointer-events:none}.toast{background:#fff;color:#171a40;border-radius:14px;padding:12px 16px;font-weight:700;box-shadow:0 8px 30px #0008}
+.conf{position:fixed;top:-30px;font-size:24px;pointer-events:none;animation:fall 2.2s ease-in forwards;z-index:30}@keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
+@media(max-width:520px){.state{font-size:.8rem}.stat{padding:4px 8px}.memo{grid-template-columns:repeat(3,1fr)}h1{font-size:1.6rem}}
+@media(prefers-reduced-motion:reduce){.conf{display:none}}
+</style></head><body>
+<header id="hud"></header><main id="app"></main><div id="toasts" aria-live="polite"></div>
+<script>
+const DAYS=[];
+DAYS.push({date:"2026-12-01",planet:"Despegue",
+r:{t:"La primera misión de Vega",x:"Vega tenía diez años y una libreta azul donde apuntaba sus preguntas. Un martes por la mañana decidió convertir la mesa del comedor en una estación espacial. Puso un reloj, un vaso de agua y tres lápices afilados. Su abuelo, que preparaba café, le preguntó qué misión tenía. Vega respondió que quería descubrir cuánto sabía antes de aprender cosas nuevas. El abuelo sonrió y le contó que los astronautas revisan cada pieza de la nave antes de despegar. No lo hacen porque todo esté mal, sino para saber qué deben ajustar. Vega empezó con las sumas, que le parecieron fáciles. Después leyó un texto largo y tuvo que volver al principio dos veces. Al final escribió en su libreta: «Hoy aprendí que equivocarme me enseña por dónde seguir».",
+q:["¿Dónde montó Vega su estación espacial?|En la mesa del comedor|En el jardín|En el colegio","¿Quién preparaba café?|Su abuelo|Su madre|Su hermano","¿Para qué quería hacer la misión?|Para descubrir cuánto sabía|Para ganar un premio|Para construir un cohete","¿Por qué revisan la nave los astronautas?|Para saber qué deben ajustar|Porque todo está mal|Para pasar el tiempo","¿Qué idea resume mejor el texto?|Los errores muestran qué practicar|Las sumas son siempre difíciles|Solo los astronautas estudian"]},
+m:{h:"Diagnóstico de operaciones",x:"Hoy exploramos lo que ya sabes. Coloca bien las cifras: unidades con unidades y decenas con decenas. Revisa cada resultado antes de comprobarlo. No pasa nada si algo falla.",k:["sum","sub","mul1","div1"],p:"basic"},
+l:{h:"Diagnóstico de lengua",x:"Un <b>sustantivo</b> nombra (casa, perro). Un <b>adjetivo</b> dice cómo es (grande, alegre). Un <b>verbo</b> expresa una acción (correr). Las oraciones empiezan con mayúscula y terminan en punto.",
+q:["¿Cuál es un sustantivo?|ventana|saltar|bonito","¿Cuál es un adjetivo?|valiente|mesa|comer","¿Cuál es un verbo?|escribir|azul|libro","¿Qué palabra está bien escrita?|huevo|uevo|güevo","Sinónimo de «contento»|alegre|triste|lento","Antónimo de «alto»|bajo|grande|largo","¿Qué oración está bien escrita?|Mi perro se llama Toby.|mi perro se llama toby.|Mi perro se llama toby","Plural de «lápiz»|lápices|lápizes|lápiz","¿Cuántas sílabas tiene «mariposa»?|4|3|5","¿Cuál lleva tilde?|árbol|papel|reloj"],
+d:["El sol sale por la mañana.","Mi abuelo prepara café en la cocina.","Vega escribe sus preguntas en una libreta azul."],w:"Preséntate: quién eres, qué te gusta y qué quieres aprender.",n:50},
+c:{h:"Los seres vivos",x:"Los <b>seres vivos</b> nacen, crecen, se reproducen y mueren. Además se alimentan y reaccionan a lo que pasa a su alrededor. Una planta, un hongo, un gato y una bacteria son seres vivos. Las <b>cosas inertes</b>, como una piedra, el agua o una bicicleta, no cumplen esas funciones. Todos los seres vivos están formados por una o muchas <b>células</b>.",
+q:["¿Cuál es un ser vivo?|Un champiñón|Una roca|Una nube","¿Cuál es inerte?|El agua|Un helecho|Una hormiga","¿De qué están formados los seres vivos?|De células|De plástico|Solo de agua","¿Las plantas son seres vivos?|Sí|No|Solo si tienen flores","¿Qué hacen todos los seres vivos?|Se alimentan|Caminan|Hablan","Un robot que se mueve es…|inerte|un animal|una planta","¿Qué seres vivos tienen una sola célula?|Las bacterias|Los perros|Los árboles","Reaccionar a la luz es parte de la función de…|relación|construcción|decoración"],
+s:"Haz una lista de 5 seres vivos y 5 cosas inertes de tu casa. Explica por qué."},
+i:{h:"Hello! Introducing myself",x:"Para presentarte: <b>My name is…</b> · <b>I am ten years old.</b> · <b>I am from…</b> · <b>I like…</b> En inglés la edad se dice con <b>to be</b> (I am), no con «have».",
+v:[["name","nombre"],["years old","años de edad"],["I am from","soy de"],["family","familia"],["friend","amigo"],["favourite","favorito"],["hobby","afición"],["school","colegio"],["happy","feliz"],["nice to meet you","encantado de conocerte"]],
+q:["How do you say «Me llamo Ana»?|My name is Ana.|I name Ana.|Me name Ana.","Choose the correct sentence|I am ten years old.|I have ten years.|I is ten years old.","«Friend» means…|amigo|fuego|frente","What is your name?|My name is Leo.|I am fine.|It is Monday.","How old are you?|I am nine.|I am from Spain.|I like pizza.","I ___ from Colombia.|am|is|are","My ___ colour is green.|favourite|friend|family","«Nice to meet you» means…|Encantado de conocerte|Hasta mañana|Que aproveche"],
+lis:["My name is Sam.","I am ten years old.","I like football.","Nice to meet you."],s:"Write 6 sentences about you: name, age, country, family, favourite food and hobby."}});
+DAYS.push({date:"2026-12-02",planet:"Planeta Millón",
+r:{t:"El mensaje de las hormigas",x:"En el patio de su casa, Nilo observó una fila larguísima de hormigas. Cada una cargaba un trozo de hoja más grande que su cabeza. Nilo dejó una miga de pan a un lado del camino. Pasaron varios minutos hasta que una exploradora la encontró. La hormiga tocó la miga, dio media vuelta y regresó al hormiguero. Poco después, muchas compañeras siguieron la misma ruta. La mamá de Nilo le explicó que las hormigas dejan señales de olor en el suelo. Así avisan a las demás de dónde hay comida. Nilo borró una parte del rastro con un trapo húmedo. Las hormigas se detuvieron, confundidas, y buscaron de un lado a otro hasta recuperar el camino. Esa tarde, Nilo dibujó el experimento y anotó cuánto tiempo tardaron.",
+q:["¿Qué cargaban las hormigas?|Trozos de hoja|Piedras|Gotas de agua","¿Qué dejó Nilo junto al camino?|Una miga de pan|Un terrón de azúcar|Una hoja","¿Cómo se avisan las hormigas?|Con señales de olor|Con gritos|Con luces","¿Qué pasó al borrar el rastro?|Se detuvieron confundidas|Se fueron para siempre|Comieron el trapo","¿Qué actitud muestra Nilo?|Curiosidad|Aburrimiento|Miedo"]},
+m:{h:"Números de hasta siete cifras",x:"De derecha a izquierda: unidades, decenas, centenas, unidades de millar (UM), decenas de millar (DM), centenas de millar (CM) y unidades de millón (U. millón). Se separan en grupos de tres: <b>3.482.015</b> = tres millones cuatrocientos ochenta y dos mil quince.",k:["compose","place","compare","round"],p:"basic"},
+l:{h:"Sinónimos y antónimos",x:"Los <b>sinónimos</b> tienen un significado parecido: bonito y lindo. Los <b>antónimos</b> significan lo contrario: abrir y cerrar. Usar sinónimos evita repetir palabras al escribir.",
+q:["Sinónimo de «rápido»|veloz|lento|pesado","Antónimo de «encender»|apagar|prender|iluminar","Sinónimo de «comenzar»|empezar|terminar|esperar","Antónimo de «generoso»|tacaño|amable|bueno","Sinónimo de «hermoso»|bello|feo|raro","Antónimo de «lleno»|vacío|repleto|completo","Sinónimo de «hablar»|conversar|callar|mirar","Antónimo de «antes»|después|pronto|ahora","¿Qué pareja es de sinónimos?|difícil – complicado|subir – bajar|frío – calor","¿Qué pareja es de antónimos?|ruido – silencio|casa – hogar|feliz – dichoso"],
+d:["Las hormigas caminan muy rápido.","Cada una carga una hoja enorme.","Nilo dibujó el experimento por la tarde."],w:"Cuenta un experimento u observación. Usa al menos dos sinónimos y dos antónimos.",n:55},
+c:{h:"Las tres funciones vitales",x:"Todos los seres vivos realizan tres funciones. La <b>nutrición</b> consiste en obtener materia y energía. La <b>relación</b> permite captar cambios y responder a ellos. La <b>reproducción</b> permite tener descendientes. Las plantas son <b>autótrofas</b>: fabrican su alimento con la fotosíntesis. Los animales son <b>heterótrofos</b>: comen otros seres vivos.",
+q:["¿Cuántas son las funciones vitales?|Tres|Dos|Cinco","Comer pertenece a la…|nutrición|relación|reproducción","Huir de un peligro es…|relación|nutrición|reproducción","Poner huevos es parte de la…|reproducción|nutrición|relación","Las plantas fabrican su alimento, son…|autótrofas|heterótrofas|inertes","Los animales son…|heterótrofos|autótrofos|minerales","¿Cómo se llama la fabricación de alimento en las plantas?|Fotosíntesis|Digestión|Respiración","¿Qué función asegura que la especie continúe?|Reproducción|Relación|Descanso"],
+s:"Elige un animal y explica cómo realiza sus tres funciones vitales."},
+i:{h:"At school",x:"Usa <b>This is a…</b> para una cosa y <b>These are…</b> para varias. Para decir lo que tienes: <b>I have got a ruler.</b>",
+v:[["pencil","lápiz"],["rubber","borrador"],["ruler","regla"],["notebook","cuaderno"],["schoolbag","mochila"],["scissors","tijeras"],["glue","pegamento"],["teacher","profesor"],["classroom","aula"],["playground","patio de recreo"]],
+q:["«Ruler» means…|regla|goma|rey","«Mochila» is…|schoolbag|notebook|playground","This ___ a pencil.|is|are|am","These ___ my books.|are|is|am","I have got ___ notebook.|a|an|two","Where do you play at break?|In the playground|In the pencil|In the glue","We cut paper with…|scissors|a rubber|a ruler","Who helps you learn?|The teacher|The classroom|The schoolbag"],
+lis:["This is my pencil.","I have got a blue schoolbag.","The teacher is in the classroom.","These are my scissors."],s:"Describe your desk in 6 sentences. Use: I have got… / This is… / These are…"}});
+DAYS.push({date:"2026-12-03",planet:"Planeta Romano",
+r:{t:"El reloj de la plaza",x:"En la plaza del pueblo había un reloj antiguo con números romanos. Lía pasaba junto a él todas las mañanas, pero nunca se había fijado en las letras. Un jueves, el reloj se detuvo en las cuatro. Don Mateo, el relojero, subió por una escalera estrecha para repararlo. Lía le preguntó por qué los números parecían letras. Él le explicó que los romanos usaban I para uno, V para cinco y X para diez. Si una letra pequeña está antes de una mayor, se resta. Si está después, se suma. Dentro del reloj, una hoja seca bloqueaba una rueda dentada. Don Mateo la retiró con unas pinzas y las agujas volvieron a moverse. Lía se marchó contando: cuatro era IV y seis era VI. Las mismas letras, en otro orden, cambiaban el valor.",
+q:["¿Qué tipo de números tenía el reloj?|Romanos|Decimales|De colores","¿En qué hora se detuvo?|Las cuatro|Las seis|Las diez","¿Qué bloqueaba el reloj?|Una hoja seca|Un pájaro|Una moneda","Según el texto, si la letra pequeña está antes…|se resta|se suma|se multiplica","¿Qué aprendió Lía?|El orden de las letras cambia el valor|Los relojes no se reparan|V vale diez"]},
+m:{h:"Aproximaciones y números romanos",x:"Para redondear, mira la cifra de la derecha del orden pedido: de 0 a 4 se queda igual; de 5 a 9 sube una. <br><b>Romanos:</b> I=1, V=5, X=10, L=50, C=100, D=500, M=1000. IV=4, VI=6, IX=9, XL=40.",k:["round","roman","romanw","sum"],p:"basic"},
+l:{h:"Mayúsculas, punto y coma",x:"Se escribe <b>mayúscula</b> al empezar, después de punto y en nombres propios. El <b>punto</b> cierra una idea. La <b>coma</b> separa elementos de una lista: «Compré peras, uvas y kiwis». Antes de la «y» final no se pone coma.",
+q:["¿Qué oración es correcta?|Ayer viajé a Cali.|ayer viajé a Cali.|Ayer viajé a cali.","¿Qué lista está bien puntuada?|Traje lápiz, regla y goma.|Traje, lápiz regla y goma.|Traje lápiz regla, y, goma.","Después de un punto se escribe…|mayúscula|minúscula|coma","¿Cuál es nombre propio?|Valencia|ciudad|río","Los meses del año se escriben con…|minúscula|mayúscula|comillas","«Hola ___ Ana.» ¿Qué signo falta?|,|?|.","¿Qué signo abre una pregunta en español?|¿|¡|(","¿Cuál está bien escrita?|¿Vienes mañana?|Vienes mañana?|¿Vienes mañana.","¿Cuántas oraciones hay? «Llueve. Hace frío.»|2|1|3","Los días de la semana se escriben con…|minúscula|mayúscula|subrayado"],
+d:["El reloj de la plaza se detuvo.","¿Quién puede arreglarlo?","Don Mateo llevó pinzas, aceite y paciencia."],w:"Inventa una historia corta sobre un objeto antiguo. Incluye una lista con comas y una pregunta.",n:55},
+c:{h:"La célula",x:"La <b>célula</b> es la unidad más pequeña que está viva. Casi siempre solo se ve con microscopio. Tiene tres partes básicas: la <b>membrana</b>, que la envuelve y controla lo que entra y sale; el <b>citoplasma</b>, el interior gelatinoso donde están los orgánulos; y el <b>núcleo</b>, que guarda la información genética y dirige la célula. Las bacterias no tienen núcleo.",
+q:["¿Cuál es la unidad más pequeña de vida?|La célula|El órgano|El tejido","¿Con qué instrumento se observa?|Microscopio|Telescopio|Brújula","¿Qué envuelve la célula?|La membrana|El núcleo|El citoplasma","¿Dónde está la información genética de una célula con núcleo?|En el núcleo|En la membrana|Fuera de la célula","El interior gelatinoso es el…|citoplasma|núcleo|esqueleto","¿Qué controla lo que entra y sale?|La membrana|El núcleo|El microscopio","¿Qué seres no tienen núcleo en su célula?|Las bacterias|Los gatos|Las plantas","Un organismo de una sola célula es…|unicelular|pluricelular|inerte"],
+s:"Dibuja una célula en tu cuaderno, rotula sus tres partes y escribe qué hace cada una."},
+i:{h:"My school day (present simple)",x:"Para rutinas usa el presente simple: <b>I start school at nine.</b> Con he/she/it se añade <b>-s</b>: <b>She starts</b>, <b>He studies</b>, <b>She goes</b>.",
+v:[["get up","levantarse"],["have breakfast","desayunar"],["go to school","ir al colegio"],["study","estudiar"],["read","leer"],["write","escribir"],["break time","recreo"],["lunch","almuerzo"],["homework","tareas"],["go to bed","acostarse"]],
+q:["I ___ up at seven.|get|gets|getting","She ___ to school.|goes|go|going","He ___ English.|studies|study|studys","They ___ at break time.|play|plays|playing","«Homework» means…|tareas|casa|trabajo del hogar","What do you do in the morning?|I have breakfast.|I go to bed.|I have dinner.","Tom ___ books every day.|reads|read|reading","«Acostarse» is…|go to bed|get up|have lunch"],
+lis:["I get up at seven.","She goes to school.","We study maths.","He reads at night."],s:"Write your school day in 6 sentences. Start with: First, I get up…"}});
+DAYS.push({date:"2026-12-04",planet:"Planeta Multiplicador",
+r:{t:"La huerta de las filas",x:"El sábado, Teo ayudó a su tía en la huerta. Había que sembrar lechugas en filas iguales. La tía marcó doce surcos y le pidió quince plantas en cada uno. Antes de empezar, Teo quiso saber cuántas necesitaba. Dibujó diez filas de quince y obtuvo ciento cincuenta. Después sumó las dos filas que faltaban, que eran treinta más. En total necesitaban ciento ochenta plantas. La tía tenía dos bandejas con cien cada una, así que sobrarían algunas. Mientras sembraban, ella le explicó que las plantas necesitan espacio para recibir luz y agua. Si se ponen demasiado juntas, compiten entre sí y crecen pequeñas. Teo midió con un palo la distancia entre cada lechuga. Al terminar regaron con cuidado y colocaron las plantas sobrantes en macetas para regalarlas a los vecinos.",
+q:["¿Qué sembraron?|Lechugas|Tomates|Rosas","¿Cuántas plantas necesitaban?|180|150|200","¿Cuántas sobraron?|20|30|2","¿Qué pasa si las plantas están muy juntas?|Compiten y crecen pequeñas|Crecen gigantes|No necesitan agua","¿Qué hicieron con las sobrantes?|Las pusieron en macetas para regalar|Las tiraron|Las comieron"]},
+m:{h:"Multiplicación y propiedad distributiva",x:"Para multiplicar por dos cifras, multiplica por las unidades, luego por las decenas, y suma. <br><b>Distributiva:</b> 23 × 14 = 23 × 10 + 23 × 4 = 230 + 92 = <b>322</b>.",k:["mul2","mul2","dist","mul3"],p:"mult"},
+l:{h:"Agudas, llanas y esdrújulas",x:"<b>Agudas</b>: sílaba fuerte en la última; tilde si acaban en n, s o vocal (camión, café). <b>Llanas</b>: fuerte en la penúltima; tilde si NO acaban en n, s o vocal (árbol, lápiz). <b>Esdrújulas</b>: fuerte en la antepenúltima; siempre llevan tilde (música).",
+q:["«Camión» es…|aguda|llana|esdrújula","«Árbol» es…|llana|aguda|esdrújula","«Música» es…|esdrújula|llana|aguda","«Reloj» es…|aguda|llana|esdrújula","«Mesa» es…|llana|aguda|esdrújula","¿Cuáles llevan siempre tilde?|Las esdrújulas|Las agudas|Las llanas","¿Cuál está bien escrita?|pájaro|pajaro|pajáro","¿Cuál está bien escrita?|difícil|dificil|dificíl","¿Cuál está bien escrita?|papel|papél|pápel","¿Cuál está bien escrita?|corazón|corazon|córazon"],
+d:["El pájaro canta en el árbol.","Teo comió un plátano en el jardín.","La música sonó rápida y alegre."],w:"Escribe sobre un día en una huerta o parque. Subraya mentalmente 2 agudas, 2 llanas y 2 esdrújulas.",n:60},
+c:{h:"Célula animal y célula vegetal",x:"Ambas tienen membrana, citoplasma, núcleo y <b>mitocondrias</b>, que obtienen energía. La <b>célula vegetal</b> tiene además una <b>pared celular</b> rígida, <b>cloroplastos</b> con clorofila para hacer la fotosíntesis y una vacuola grande. La célula animal no tiene pared ni cloroplastos y su forma suele ser más variada.",
+q:["¿Qué tiene solo la célula vegetal (frente a la animal)?|Cloroplastos|Núcleo|Membrana","¿Qué da rigidez a la célula vegetal?|La pared celular|El citoplasma|La mitocondria","¿Dónde ocurre la fotosíntesis?|En los cloroplastos|En el núcleo|En la membrana","¿Qué orgánulo obtiene energía?|La mitocondria|La pared|La vacuola","Ambas células tienen…|núcleo|cloroplastos|pared celular","La clorofila es de color…|verde|rojo|azul","¿Qué célula tiene una vacuola grande?|La vegetal|La animal|Ninguna","La piel de un gato está formada por células…|animales|vegetales|sin membrana"],
+s:"Haz una tabla de dos columnas con las semejanzas y diferencias entre ambas células."},
+i:{h:"Food I like",x:"<b>I like</b> apples. · <b>I don't like</b> onions. · <b>She likes</b> milk. · <b>Do you like</b> fish? <b>Yes, I do. / No, I don't.</b>",
+v:[["apple","manzana"],["bread","pan"],["cheese","queso"],["chicken","pollo"],["fish","pescado"],["vegetables","verduras"],["water","agua"],["juice","jugo / zumo"],["breakfast","desayuno"],["dinner","cena"]],
+q:["«Cheese» means…|queso|pollo|pan","Do you like fish?|Yes, I do.|Yes, I am.|Yes, I like do.","She ___ apples.|likes|like|liking","I ___ like onions.|don't|doesn't|not","He ___ like fish.|doesn't|don't|isn't","Which is a drink?|juice|bread|chicken","«Verduras» is…|vegetables|breakfast|apples","___ you like bread?|Do|Does|Are"],
+lis:["I like apples.","Do you like fish?","She drinks water.","I don't like cheese."],s:"Write your favourite lunch. Use: I like… / I don't like… / My favourite food is…"}});
+DAYS.push({date:"2026-12-07",planet:"Planeta Enigma",
+r:{t:"El misterio de la galleta",x:"El lunes por la tarde desapareció una galleta de la bandeja. Sara decidió investigar como una detective. Primero contó: su papá había horneado doce y solo quedaban once. Después observó el suelo y encontró migas que formaban un camino hacia la ventana. Su hermano Dani dijo que él no había sido, porque estaba en la ducha. Sara tocó la toalla y comprobó que estaba húmeda. Entonces miró debajo de la ventana. Allí estaba Canela, la perrita, con el hocico lleno de azúcar. Sin embargo, la bandeja estaba demasiado alta para ella. Sara pensó un momento y descubrió una silla que alguien había dejado junto a la mesa. Canela había subido primero a la silla. Papá prometió guardar las sillas en su sitio y Sara anotó en su cuaderno: «Caso resuelto con pruebas».",
+q:["¿Cuántas galletas quedaban?|11|12|10","¿Qué pista llevaba a la ventana?|Un camino de migas|Huellas de barro|Una nota","¿Qué prueba apoyaba la versión de Dani?|La toalla húmeda|El azúcar|La silla","¿Cómo alcanzó Canela la bandeja?|Subiendo a una silla|Saltando desde la ventana|Con ayuda de Dani","¿Qué hace buena detective a Sara?|Comprueba las pruebas|Acusa sin mirar|Se rinde pronto"]},
+m:{h:"Problemas de varios pasos",x:"1) Lee dos veces. 2) Subraya los datos. 3) Decide qué te preguntan. 4) Resuelve paso a paso. 5) Comprueba si el resultado tiene sentido.",k:["sum","sub","mul2","combo"],p:"two"},
+l:{h:"El texto narrativo",x:"Una narración cuenta hechos con <b>personajes</b>, <b>lugar</b> y <b>tiempo</b>. Tiene <b>inicio</b> (presenta), <b>nudo</b> (aparece un problema) y <b>desenlace</b> (se resuelve). El <b>narrador</b> es quien cuenta.",
+q:["¿En qué parte aparece el problema?|En el nudo|En el inicio|En el título","¿Dónde se presenta a los personajes?|En el inicio|En el desenlace|En la firma","La resolución está en el…|desenlace|nudo|inicio","¿Quién cuenta la historia?|El narrador|El lector|El editor","En «El misterio de la galleta», el problema es que…|falta una galleta|llueve|Sara está en la ducha","«Había una vez» suele usarse en el…|inicio|nudo|final","«Finalmente» introduce el…|desenlace|inicio|título","¿Cuál es un conector de tiempo?|después|mesa|rojo","Los personajes son…|quienes participan en la historia|los lugares|las fechas","¿Qué narrador dice «Yo abrí la puerta»?|En primera persona|En tercera persona|Ninguno"],
+d:["Al principio no había ninguna pista.","Después encontró migas junto a la ventana.","Finalmente descubrió quién había sido."],w:"Escribe un misterio con inicio, nudo y desenlace.",n:80},
+c:{h:"Niveles de organización",x:"En los seres pluricelulares las células se organizan: <b>célula → tejido → órgano → aparato o sistema → organismo</b>. Un tejido es un grupo de células parecidas que hacen un trabajo. El corazón es un órgano. El corazón, la sangre y los vasos forman el aparato circulatorio.",
+q:["¿Qué va después de la célula?|El tejido|El órgano|El organismo","Un grupo de células parecidas forma…|un tejido|un sistema|un reino","El corazón es…|un órgano|una célula|un organismo","El estómago pertenece al aparato…|digestivo|respiratorio|locomotor","Los pulmones son del aparato…|respiratorio|digestivo|excretor","¿Cuál es el nivel más complejo de la lista?|Organismo|Tejido|Órgano","Varios órganos que trabajan juntos forman…|un aparato o sistema|una célula|un tejido","El cerebro es un órgano del sistema…|nervioso|digestivo|circulatorio"],
+s:"Dibuja una escalera con los 5 niveles y pon un ejemplo en cada escalón. ¡Mini repaso de la semana!"},
+i:{h:"There is / There are",x:"<b>There is</b> a table (singular). <b>There are</b> three chairs (plural). Pregunta: <b>Is there…? Are there…?</b>",
+v:[["house","casa"],["kitchen","cocina"],["bedroom","dormitorio"],["bathroom","baño"],["living room","sala"],["table","mesa"],["chair","silla"],["window","ventana"],["bed","cama"],["garden","jardín"]],
+q:["There ___ a bed.|is|are|am","There ___ two windows.|are|is|be","___ there a garden?|Is|Are|Do","___ there any chairs?|Are|Is|Does","Where do you cook?|In the kitchen|In the bedroom|In the bathroom","«Dormitorio» is…|bedroom|bathroom|living room","There is ___ apple on the table.|an|a|two","«Chair» means…|silla|mesa|cama"],
+lis:["There is a big table.","There are two chairs.","My bedroom is small.","Is there a garden?"],s:"Describe your house with There is / There are (6 sentences)."}});
+
+DAYS.push({date:"2026-12-08",planet:"Planeta Reparto",
+r:{t:"La biblioteca ambulante",x:"Cada martes llegaba al barrio una furgoneta verde cargada de libros. La conducía Rosa, una bibliotecaria que conocía los gustos de casi todos. Aquel día traía ciento cuarenta y cuatro libros y doce cajas vacías. Quería colocar la misma cantidad en cada caja, así que pidió ayuda a Iván. Él repartió los libros de uno en uno hasta que se cansó. Luego se le ocurrió una forma más rápida: puso diez en cada caja y después dos más. No sobró ninguno. Rosa lo felicitó y le dejó elegir una lectura. Iván dudó entre un libro de volcanes y una novela de piratas. Eligió los volcanes porque quería saber por qué algunas montañas expulsan lava. Rosa le recordó que debía devolverlo en dos semanas y cuidar sus páginas. Antes de irse, Iván prometió contarle lo más sorprendente que descubriera.",
+q:["¿De qué color era la furgoneta?|Verde|Roja|Azul","¿Cuántos libros puso Iván en cada caja?|12|10|14","¿Qué libro eligió?|El de volcanes|El de piratas|Uno de recetas","¿En cuánto tiempo debía devolverlo?|En dos semanas|En un día|En un año","¿Qué significa que Iván ideó «una forma más rápida»?|Usó una estrategia para repartir|Corrió con las cajas|Dejó de ayudar"]},
+m:{h:"División entre dos cifras",x:"Pasos: toma las primeras cifras del dividendo, estima cuántas veces cabe el divisor, multiplica, resta y baja la siguiente. <br><b>Comprueba:</b> divisor × cociente + resto = dividendo. El resto siempre es menor que el divisor.",k:["div2","div2","rem","mul2"],p:"div"},
+l:{h:"Diptongos e hiatos",x:"<b>Diptongo</b>: dos vocales en la misma sílaba (cie-lo, ai-re). <b>Hiato</b>: dos vocales en sílabas distintas (po-e-ta, dí-a). Si la fuerza cae en i o u junto a a, e, o, hay hiato y lleva tilde (río, país).",
+q:["«Cielo» tiene…|diptongo|hiato|ninguno","«Poeta» tiene…|hiato|diptongo|ninguno","«Día» tiene…|hiato|diptongo|ninguno","«Aire» tiene…|diptongo|hiato|ninguno","¿Cómo se separa «león»?|le-ón|león (una sílaba)|l-eón","¿Cuál está bien escrita?|país|pais|páis","¿Cuál está bien escrita?|también|tambien|tambíen","¿Cuál está bien escrita?|río|rio|ryo","«Ciudad» tiene…|diptongo|hiato|ninguno","«Maíz» se separa…|ma-íz|maíz (una sílaba)|m-aíz"],
+d:["El río baja por la montaña.","Mi tía lee poesía en la ciudad.","Todavía había aire frío aquel día."],w:"Escribe sobre un viaje imaginario usando 3 palabras con diptongo y 3 con hiato.",n:70},
+c:{h:"Los cinco reinos",x:"Los seres vivos se clasifican en cinco reinos. <b>Animales</b>: pluricelulares y heterótrofos. <b>Plantas</b>: pluricelulares y autótrofas. <b>Hongos</b>: heterótrofos, no hacen fotosíntesis. <b>Protoctistas</b>: algas y protozoos. <b>Moneras</b>: bacterias, unicelulares y sin núcleo.",
+q:["Las bacterias pertenecen al reino…|Moneras|Hongos|Plantas","Un champiñón es del reino…|Hongos|Plantas|Animales","Las algas están en el reino…|Protoctistas|Plantas|Moneras","Un delfín es del reino…|Animales|Protoctistas|Hongos","¿Qué reino hace fotosíntesis y tiene raíces y hojas?|Plantas|Hongos|Animales","Los hongos son…|heterótrofos|autótrofos|inertes","¿Qué reino no tiene núcleo en sus células?|Moneras|Animales|Hongos","Un protozoo es del reino…|Protoctistas|Animales|Moneras"],
+s:"Haz un mapa visual con los 5 reinos y dibuja un ejemplo de cada uno."},
+i:{h:"Where is it?",x:"Preposiciones: <b>in</b> (dentro), <b>on</b> (sobre), <b>under</b> (debajo), <b>next to</b> (al lado), <b>between</b> (entre), <b>behind</b> (detrás). Pregunta: <b>Where is the cat?</b>",
+v:[["in","dentro de"],["on","sobre"],["under","debajo de"],["next to","al lado de"],["between","entre"],["behind","detrás de"],["in front of","delante de"],["library","biblioteca"],["park","parque"],["shop","tienda"]],
+q:["The cat is ___ the box (dentro).|in|on|under","The book is ___ the table (sobre).|on|in|behind","«Under» means…|debajo de|encima de|entre","«Detrás de» is…|behind|between|next to","___ is the library?|Where|Who|When","The shop is ___ the park and the school.|between|under|in","Where ___ the books?|are|is|do","«In front of» means…|delante de|dentro de|al lado de"],
+lis:["The cat is under the table.","The library is next to the park.","Where is my book?","The ball is behind the door."],s:"Hide an object 6 times and write where it is each time."}});
+DAYS.push({date:"2026-12-09",planet:"Planeta Resto",
+r:{t:"La abeja que volvió a casa",x:"Una abeja obrera salió temprano de la colmena. El sol apenas calentaba y las flores de romero acababan de abrirse. Fue de una a otra recogiendo néctar, mientras el polen se pegaba a los pelos de su cuerpo. Al visitar una flor nueva, parte de ese polen caía sobre ella. Gracias a ese viaje, la planta podría formar semillas. De pronto el cielo se oscureció. La abeja buscó señales que conocía: la posición del sol, un árbol torcido y el olor de su colmena. Cuando llegó, sus compañeras la esperaban en la entrada. Dentro hizo una especie de danza para indicar dónde estaba el romero. Otras obreras salieron siguiendo sus indicaciones. Un niño que miraba desde lejos preguntó a la apicultora si las abejas picaban. Ella respondió que normalmente solo lo hacen para defenderse y que conviene observarlas con calma.",
+q:["¿Qué recogía la abeja?|Néctar|Piedras|Semillas","¿Qué pasaba con el polen?|Pasaba de unas flores a otras|Se convertía en miel al instante|Desaparecía","¿Cómo indicó dónde estaba el romero?|Con una danza|Con un mapa|Con un silbido","Según la apicultora, las abejas pican normalmente…|para defenderse|por diversión|siempre","¿Por qué son importantes en el texto?|Ayudan a formar semillas|Oscurecen el cielo|Tuercen árboles"]},
+m:{h:"Divisiones y problemas (iniciación a 3 cifras)",x:"Con divisores de tres cifras el método es igual. Estima redondeando: 912 : 304 → 900 : 300 = 3. Comprueba: 304 × 3 = 912.",k:["div2","div3","rem","div2"],p:"div"},
+l:{h:"Los sustantivos",x:"Los sustantivos pueden ser <b>comunes</b> (niño) o <b>propios</b> (Marta); <b>individuales</b> (abeja) o <b>colectivos</b> (enjambre); <b>concretos</b> (flor) o <b>abstractos</b> (alegría). Tienen género y número.",
+q:["¿Cuál es colectivo?|enjambre|abeja|flor","¿Cuál es abstracto?|alegría|mesa|perro","¿Cuál es propio?|Colombia|país|montaña","Colectivo de «árboles»…|bosque|hoja|tronco","Femenino de «actor»…|actriz|actora|actoresa","Plural de «pez»…|peces|pezes|pez","«La flor» es de género…|femenino|masculino|neutro","Colectivo de «peces»…|banco o cardumen|rebaño|jauría","¿Cuál es concreto?|silla|miedo|amistad","Colectivo de «ovejas»…|rebaño|manada de peces|arboleda"],
+d:["El enjambre volvió a la colmena.","La apicultora observa las abejas con calma.","Marta sintió una gran alegría en el bosque."],w:"Describe qué viste en un paseo. Usa un sustantivo propio, uno colectivo y uno abstracto.",n:60},
+c:{h:"Animales y plantas",x:"Los animales <b>vertebrados</b> tienen columna: mamíferos, aves, reptiles, anfibios y peces. Los <b>invertebrados</b> no la tienen: insectos, arañas, moluscos, entre otros. Las plantas pueden tener <b>flores y semillas</b>, como el rosal o el pino (que tiene semillas en piñas), o reproducirse por <b>esporas</b>, como helechos y musgos.",
+q:["Un vertebrado tiene…|columna vertebral|pétalos|esporas","La rana es un…|anfibio|reptil|pez","El murciélago es un…|mamífero|ave|insecto","La araña es…|invertebrada|vertebrada|un anfibio","El caracol es un…|molusco|reptil|insecto","El helecho se reproduce por…|esporas|huevos|piñas","El pino guarda sus semillas en…|piñas|esporas|raíces","El cocodrilo es un…|reptil|anfibio|mamífero"],
+s:"Clasifica 15 animales y plantas en una tabla."},
+i:{h:"Animals in the national park",x:"Para habilidades: <b>can / can't</b>. A bird <b>can</b> fly. A fish <b>can't</b> walk. No se añade -s después de can.",
+v:[["bear","oso"],["eagle","águila"],["frog","rana"],["snake","serpiente"],["bee","abeja"],["forest","bosque"],["river","río"],["mountain","montaña"],["fly","volar"],["swim","nadar"]],
+q:["A bird can ___.|fly|flies|flying","A fish can't ___.|walk|walks|walking","«Bear» means…|oso|abeja|pájaro","«Rana» is…|frog|snake|eagle","___ a frog swim?|Can|Does can|Is","Snakes ___ got legs.|haven't|hasn't|isn't","Many trees make a…|forest|river|bee","An eagle can ___ high.|fly|flies|to fly"],
+lis:["The bear lives in the forest.","An eagle can fly.","Frogs can swim.","The river is long."],s:"Write about a national park: animals, places and what they can do (6 sentences)."}});
+DAYS.push({date:"2026-12-10",planet:"Planeta Potencia",
+r:{t:"El tablero y los granos",x:"Cuenta una antigua leyenda que un inventor enseñó a un rey un juego sobre un tablero de cuadros. El rey quedó tan encantado que le ofreció cualquier premio. El inventor pidió algo que parecía muy pequeño: un grano de arroz en la primera casilla, dos en la segunda, cuatro en la tercera y así, doblando cada vez. El rey se rió y aceptó. Los sirvientes empezaron a contar. En la quinta casilla había dieciséis granos. En la décima ya eran quinientos doce. Poco después necesitaban sacos enteros. La consejera del rey hizo cálculos y explicó que ni todo el arroz del reino bastaría para llenar el tablero. El rey comprendió que antes de prometer algo conviene pensar bien las consecuencias. Admirado por su ingenio, nombró al inventor maestro de matemáticas del palacio.",
+q:["¿Qué pidió el inventor?|Granos que se duplican|Oro|Un caballo","¿Cuántos granos había en la quinta casilla?|16|10|32","¿Quién hizo los cálculos?|La consejera|Un soldado|El cocinero","¿Qué aprendió el rey?|Pensar antes de prometer|No jugar nunca|Vender arroz","El texto es principalmente una…|leyenda|receta|noticia"]},
+m:{h:"Potencias, cuadrados y cubos",x:"Una <b>potencia</b> es una multiplicación de factores iguales: 2³ = 2 × 2 × 2 = 8. El 2 es la <b>base</b> y el 3 el <b>exponente</b>. Al cuadrado: 5² = 25. Potencias de 10: 10³ = 1.000.",k:["pow","pow","pow10","mul1"],p:"mult"},
+l:{h:"Los adjetivos",x:"El adjetivo dice cómo es el sustantivo y concuerda con él en género y número: <i>gatos negros</i>. Grados: <b>positivo</b> (alto), <b>comparativo</b> (más alto que), <b>superlativo</b> (altísimo, el más alto).",
+q:["¿Cuál es adjetivo?|brillante|brillo|brillar","Concuerda: «las casas ___»|blancas|blanco|blanca","«Más rápido que» es grado…|comparativo|positivo|superlativo","«Grandísimo» es…|superlativo|comparativo|positivo","En «el rey sabio», el adjetivo es…|sabio|rey|el","Concuerda: «un niño y una niña ___»|contentos|contentas|contento","¿Qué frase compara con igualdad?|Es tan alto como yo.|Es altísimo.|Es alto.","«Pequeño» es contrario de…|grande|chico|corto","Superlativo de «fácil»…|facilísimo|más fácil|facilmente","¿Cuál describe carácter?|amable|alto|rubio"],
+d:["El inventor era un hombre ingenioso.","Los sacos enormes llenaron el palacio.","La consejera dio una explicación clarísima."],w:"Describe a una persona que admiras: cómo es por fuera y por dentro.",n:70},
+c:{h:"La función de relación",x:"La relación permite reaccionar. Un <b>estímulo</b> es un cambio que se percibe (un ruido). Los <b>receptores</b>, como los órganos de los sentidos, lo captan. El <b>sistema nervioso</b> procesa la información y ordena una <b>respuesta</b>. Los músculos y las glándulas la ejecutan. Las plantas también responden: el girasol joven se orienta hacia la luz.",
+q:["Un ruido es un…|estímulo|órgano|músculo","¿Quién capta los estímulos?|Los receptores|Los huesos|El pelo","¿Quién procesa la información?|El sistema nervioso|El sistema digestivo|La piel solamente","Retirar la mano de algo caliente es una…|respuesta|nutrición|semilla","¿Quién ejecuta muchas respuestas?|Los músculos|Las uñas|La sangre","¿Las plantas responden a estímulos?|Sí|No|Nunca","El girasol joven se orienta hacia…|la luz|el ruido|el suelo","¿Cuál es el orden correcto?|estímulo → proceso → respuesta|respuesta → estímulo → proceso|proceso → respuesta → estímulo"],
+s:"Escribe 4 situaciones con: estímulo, órgano que lo capta y respuesta."},
+i:{h:"My favourite place (comparatives)",x:"Adjetivos cortos: <b>big → bigger than</b>. Largos: <b>more beautiful than</b>. Irregulares: good → <b>better</b>.",
+v:[["big","grande"],["small","pequeño"],["quiet","tranquilo"],["noisy","ruidoso"],["beautiful","bonito"],["old","viejo"],["new","nuevo"],["clean","limpio"],["beach","playa"],["city","ciudad"]],
+q:["A city is ___ than a village.|bigger|more big|big","The beach is ___ beautiful than the street.|more|most|much than","«Quiet» means…|tranquilo|rápido|ruidoso","Opposite of «old»|new|small|clean","This park is ___ than that one.|better|gooder|more good","A mouse is ___ than a dog.|smaller|more small|smallest than","«Noisy» is…|ruidoso|limpio|nuevo","My room is cleaner ___ yours.|than|that|then"],
+lis:["The city is bigger than the village.","My favourite place is the beach.","It is quiet and beautiful.","This park is better."],s:"Write 6 sentences about your favourite place. Compare it with another place."}});
+DAYS.push({date:"2026-12-11",planet:"Planeta Divisor",
+r:{t:"El apagón",x:"El viernes por la noche se fue la luz en todo el edificio. Julia estaba terminando un rompecabezas y se quedó con una pieza en la mano. Su primer impulso fue correr hacia la puerta, pero recordó que a oscuras podía tropezar. Esperó unos segundos hasta que sus ojos se acostumbraron. Entonces oyó la voz de su madre, que buscaba una linterna en el cajón de la cocina. El vecino del tercero tocó para preguntar si estaban bien. Era un señor mayor que vivía solo, así que lo invitaron a pasar. Se sentaron alrededor de la mesa y él contó cómo era su infancia, cuando las noches sin electricidad eran frecuentes. Cuando volvió la luz, nadie quiso levantarse enseguida. Julia colocó la última pieza y pensó que aquel apagón les había regalado una conversación.",
+q:["¿Qué hacía Julia cuando se fue la luz?|Un rompecabezas|Los deberes|La cena","¿Por qué no corrió?|Podía tropezar|Le dolía un pie|Estaba dormida","¿A quién invitaron a pasar?|Al vecino mayor|A un cartero|A su maestra","¿Qué contó el señor?|Cómo era su infancia|Un chiste de piratas|Cómo arreglar la luz","¿Por qué nadie quiso levantarse enseguida?|Disfrutaban la conversación|La silla estaba rota|Seguía oscuro"]},
+m:{h:"Múltiplos y divisores",x:"Los <b>múltiplos</b> de un número salen al multiplicarlo por 0, 1, 2, 3… Los <b>divisores</b> lo dividen con resto 0. Divisible entre 2: acaba en cifra par. Entre 3: la suma de sus cifras es múltiplo de 3. Entre 5: acaba en 0 o 5.",k:["multiple","divisor","divis","rem"],p:"two"},
+l:{h:"Artículos y determinantes",x:"<b>Artículos</b>: el, la, los, las (determinados); un, una, unos, unas (indeterminados). <b>Demostrativos</b>: este, ese, aquel. <b>Posesivos</b>: mi, tu, su, nuestro. <b>Numerales</b>: dos, primero. Concuerdan con el sustantivo.",
+q:["¿Cuál es artículo determinado?|la|una|mi","¿Cuál es artículo indeterminado?|unos|los|este","¿Cuál es posesivo?|nuestro|aquel|tres","¿Cuál es demostrativo?|aquel|su|un","¿Cuál es numeral?|segundo|ese|tu","Concuerda: «___ linternas»|las|los|la","Se dice…|el agua|la agua|lo agua","Para algo que está cerca usamos…|este|aquel|ninguno","En «mi madre», «mi» es…|posesivo|artículo|demostrativo","Concuerda: «___ problema»|ese|esa|esas"],
+d:["Aquella noche se apagaron las luces.","Mi madre buscó una linterna en el cajón.","El vecino contó dos historias de su infancia."],w:"Cuenta qué harías durante un apagón. Usa un posesivo, un demostrativo y un numeral.",n:70},
+c:{h:"El sistema nervioso",x:"El sistema nervioso coordina el cuerpo. Está formado por <b>neuronas</b>. El <b>sistema nervioso central</b> incluye el <b>encéfalo</b> (cerebro, cerebelo y tronco encefálico) y la <b>médula espinal</b>. El <b>periférico</b> son los nervios. El cerebro piensa y controla actos voluntarios; el cerebelo coordina el equilibrio; el tronco controla funciones como la respiración. La médula participa en los <b>reflejos</b>.",
+q:["La célula del sistema nervioso es la…|neurona|plaqueta|mitocondria","El sistema nervioso central incluye…|encéfalo y médula espinal|solo nervios|huesos y músculos","¿Qué órgano coordina el equilibrio?|Cerebelo|Estómago|Pulmón","¿Quién controla el pensamiento?|El cerebro|La médula|El corazón","Los nervios forman el sistema…|periférico|central|digestivo","La respiración la controla sobre todo el…|tronco encefálico|cerebelo|hígado","En un reflejo participa mucho la…|médula espinal|piel muerta|uña","¿Qué protege el cerebro?|El cráneo|Las costillas|La rodilla"],
+s:"Dibuja el sistema nervioso y rotula cerebro, cerebelo, tronco, médula y nervios. ¡Repaso semanal!"},
+i:{h:"What time is it?",x:"<b>It's three o'clock.</b> · <b>half past three</b> (3:30) · <b>quarter past three</b> (3:15) · <b>quarter to four</b> (3:45). Para horas: <b>at</b> seven o'clock.",
+v:[["o'clock","en punto"],["half past","y media"],["quarter past","y cuarto"],["quarter to","menos cuarto"],["morning","mañana"],["afternoon","tarde"],["night","noche"],["always","siempre"],["sometimes","a veces"],["never","nunca"]],
+q:["3:30 is…|half past three|half to three|quarter past three","7:15 is…|quarter past seven|quarter to seven|half past seven","8:45 is…|quarter to nine|quarter past nine|quarter to eight","5:00 is…|five o'clock|half past five|fifteen","I wake up ___ seven.|at|in|on","I ___ brush my teeth. (siempre)|always|never|sometimes","«Never» means…|nunca|a veces|siempre","in the ___ (mañana)|morning|night|afternoon"],
+lis:["It is half past three.","I always read at night.","It is quarter to nine.","Sometimes I play in the afternoon."],s:"Write your timetable: 6 sentences with times."}});
+
+DAYS.push({date:"2026-12-14",planet:"Planeta Combinado",
+r:{t:"Noticias desde el parque",x:"El lunes, los vecinos del barrio Los Pinos inauguraron un pequeño jardín en un solar que llevaba años abandonado. Durante tres fines de semana, más de treinta personas retiraron basura, prepararon la tierra y pintaron bancos. Las niñas y los niños diseñaron carteles con los nombres de las plantas. La señora Amparo, de setenta años, enseñó a sembrar hierbas aromáticas. «Antes cruzábamos la calle para no ver este lugar; ahora venimos a sentarnos», explicó. La idea surgió en una reunión en la que cada familia propuso una mejora. Algunas querían un aparcamiento y otras una zona verde. Después de hablar y votar, ganó el jardín. Ahora los vecinos han organizado turnos para regar. El próximo mes planean instalar una caja para intercambiar libros bajo el árbol más grande.",
+q:["¿Dónde se creó el jardín?|En un solar abandonado|En una azotea|En el colegio","¿Cuántas personas colaboraron?|Más de treinta|Tres|Setenta","¿Qué enseñó la señora Amparo?|A sembrar hierbas aromáticas|A pintar bancos|A votar","¿Cómo se decidió?|Hablando y votando|Por sorteo|Lo decidió una sola persona","¿Qué planean para el próximo mes?|Una caja de intercambio de libros|Un aparcamiento|Una piscina"]},
+m:{h:"Operaciones combinadas",x:"Orden: 1) paréntesis, 2) multiplicaciones y divisiones de izquierda a derecha, 3) sumas y restas de izquierda a derecha. <br>8 + 2 × 5 = 18, pero (8 + 2) × 5 = 50.",k:["combo","combo","comboP","pow"],p:"two"},
+l:{h:"La noticia",x:"Una noticia informa de un hecho real y reciente. Responde a <b>qué, quién, cuándo, dónde y por qué</b>. Tiene <b>titular</b> (breve y llamativo), <b>entradilla</b> (resumen) y <b>cuerpo</b> (detalles). Es objetiva: separa hechos de opiniones.",
+q:["El título de una noticia se llama…|titular|desenlace|estrofa","El resumen inicial es la…|entradilla|firma|moraleja","Los detalles van en el…|cuerpo|titular|índice","«¿Dónde?» pregunta por…|el lugar|la fecha|la persona","¿Cuál es un hecho?|El jardín se inauguró el lunes.|El jardín es precioso.|Creo que es genial.","¿Cuál es una opinión?|Es el mejor jardín.|Hay cinco bancos.|Se abrió en lunes.","Una noticia debe ser…|objetiva|inventada|rimada","«¿Cuándo?» pregunta por…|el momento|la causa|el lugar","En el texto, ¿quiénes actuaron?|Los vecinos|Los astronautas|Los reyes","¿Qué titular es mejor?|Vecinos convierten solar en jardín|Cosas que pasan|Yo opino mucho"],
+d:["Los vecinos inauguraron un jardín el lunes.","Más de treinta personas limpiaron el solar.","Ahora organizan turnos para regar las plantas."],w:"Escribe una noticia con titular, entradilla y cuerpo sobre algo que pasó en tu casa o barrio.",n:80},
+c:{h:"Los sentidos: vista y oído",x:"Los órganos de los sentidos captan información. En el <b>ojo</b>, la luz atraviesa la <b>córnea</b>, pasa por la <b>pupila</b> (rodeada por el iris) y el <b>cristalino</b> la enfoca en la <b>retina</b>; el <b>nervio óptico</b> la lleva al cerebro. En el <b>oído</b>, el sonido hace vibrar el <b>tímpano</b>, los huesecillos transmiten la vibración y el oído interno envía señales al cerebro. El oído interno ayuda también al equilibrio.",
+q:["¿Qué parte del ojo enfoca la luz hacia la retina?|El cristalino|La ceja|El tímpano","¿Qué regula la entrada de luz?|La pupila y el iris|La pestaña|El nervio auditivo","¿Dónde se forman las imágenes?|En la retina|En la córnea|En el párpado","¿Qué nervio lleva la información del ojo?|Óptico|Auditivo|Olfatorio","¿Qué vibra con el sonido?|El tímpano|La retina|El iris","Los huesecillos están en el…|oído|ojo|paladar","El oído interno ayuda al…|equilibrio|olfato|gusto","¿Quién interpreta la información?|El cerebro|El ojo solo|La oreja sola"],
+s:"Dibuja el recorrido de la luz en el ojo y del sonido en el oído."},
+i:{h:"Last weekend (regular past)",x:"Pasado de verbos regulares: añade <b>-ed</b>: play → <b>played</b>; watch → <b>watched</b>; study → <b>studied</b>; like → <b>liked</b>. Es igual para todas las personas.",
+v:[["yesterday","ayer"],["last weekend","el fin de semana pasado"],["played","jugué"],["watched","vi (tele)"],["visited","visité"],["cooked","cociné"],["walked","caminé"],["helped","ayudé"],["listened","escuché"],["painted","pinté"]],
+q:["Yesterday I ___ football.|played|play|plays","She ___ TV last night.|watched|watches|watching","Past of «study»|studied|studyed|studed","Past of «like»|liked|likeed|likd","We ___ our grandma.|visited|visit tomorrow|visiting","«Yesterday» means…|ayer|mañana|hoy","He ___ in the kitchen yesterday.|helped|helps|help","«Painted» means…|pinté|caminé|cociné"],
+lis:["Yesterday I played football.","We visited the park.","She helped her father.","I listened to music."],s:"Write 6 sentences about last weekend using verbs with -ed."}});
+DAYS.push({date:"2026-12-15",planet:"Planeta Ángulo",
+r:{t:"El puente de papel",x:"Mateo y su prima querían construir un puente de papel capaz de sostener monedas. Primero colocaron una hoja plana entre dos libros. Bastaron tres monedas para que se hundiera. La prima propuso usar dos hojas, pero el resultado apenas mejoró. Entonces Mateo recordó el cartón de las cajas, que tiene ondas en su interior. Dobló una hoja como un acordeón y la puso sobre los libros. Esta vez resistió veintiocho monedas. Quisieron saber si la forma era la verdadera causa, así que repitieron la prueba con el mismo tipo de papel y la misma distancia entre libros. Solo cambiaron los dobleces. Los pliegues repartían el peso y hacían la hoja más rígida. En su cuaderno dibujaron triángulos, anotaron cada resultado y decidieron probar al día siguiente con pliegues más pequeños.",
+q:["¿Qué querían construir?|Un puente de papel|Una torre de libros|Un barco","¿Cuántas monedas aguantó la hoja en acordeón?|28|3|18","¿En qué se inspiró Mateo?|En el cartón ondulado|En un puente de hierro de la tele|En una telaraña","¿Qué cambiaron al repetir la prueba?|Solo los dobleces|La distancia|Las monedas y el papel","¿Por qué es buena esa forma de probar?|Permite saber la causa|Es más larga|No necesita anotar"]},
+m:{h:"Rectas, ángulos y polígonos",x:"Rectas <b>paralelas</b>: nunca se cortan. <b>Perpendiculares</b>: forman 90°. Ángulo <b>agudo</b> (&lt;90°), <b>recto</b> (90°), <b>obtuso</b> (entre 90° y 180°), <b>llano</b> (180°). Triángulos: <b>equilátero</b> (3 lados iguales), <b>isósceles</b> (2), <b>escaleno</b> (ninguno). Los ángulos de un triángulo suman 180°. Cuadriláteros: cuadrado, rectángulo, rombo, romboide, trapecio y trapezoide.",k:["angle","triang","tri180","perim"],p:"two",
+q:["Dos rectas que nunca se cortan son…|paralelas|perpendiculares|secantes","Un cuadrilátero con 4 lados iguales y 4 ángulos rectos es un…|cuadrado|rombo sin ángulos rectos|trapecio","¿Cuántos lados paralelos de dos en dos tiene un rectángulo?|2 parejas|1 pareja|ninguna","Un trapecio tiene…|una sola pareja de lados paralelos|dos parejas|cinco lados"]},
+l:{h:"Palabras simples y compuestas",x:"<b>Simples</b>: tienen una sola raíz (sol, mesa). <b>Compuestas</b>: unen dos o más (sacapuntas = saca + puntas; girasol = gira + sol).",
+q:["¿Cuál es compuesta?|paraguas|puente|papel","¿Cuál es simple?|moneda|abrelatas|sacacorchos","«Rompecabezas» se forma con…|rompe + cabezas|rom + pecabezas|rompec + abezas","«Girasol» se forma con…|gira + sol|gi + rasol|giras + ol","¿Cuál es compuesta?|lavaplatos|plato|lavadora","salva + vidas =|salvavidas|salvadidas|salbavidas","¿Cuál es compuesta?|cumpleaños|cumbre|añadir","El plural de «el paraguas» es…|los paraguas|los paraguases|los paragua","¿Cuál está bien escrita?|sacapuntas|saca puntas|sacapunta s","«Mediodía» une…|medio + día|me + diodía|medi + odia"],
+d:["El sacapuntas está junto al cuaderno.","Mi prima resolvió el rompecabezas.","Guardamos el paraguas antes del mediodía."],w:"Explica paso a paso cómo hacer un puente de papel. Usa 3 palabras compuestas.",n:70},
+c:{h:"Los sentidos: olfato, gusto y tacto",x:"La <b>nariz</b> capta olores mediante la <b>pituitaria</b>. La <b>lengua</b> tiene <b>papilas gustativas</b> que detectan sabores como dulce, salado, ácido, amargo y umami. El olfato ayuda mucho a reconocer sabores. La <b>piel</b> es el órgano del tacto: percibe presión, temperatura y dolor. Las yemas de los dedos son muy sensibles.",
+q:["¿Qué zona de la nariz capta olores?|La pituitaria|La retina|El tímpano","¿Dónde están las papilas gustativas?|Sobre todo en la lengua|En las rodillas|En el pelo","¿Qué órgano es el del tacto?|La piel|El oído|El hígado","Con la nariz tapada, los sabores se notan…|menos|mucho más|igual siempre","¿Cuál es un sabor básico?|amargo|azul|áspero","El tacto percibe…|temperatura y presión|colores|melodías","¿Qué parte es muy sensible?|Las yemas de los dedos|El cabello cortado|Las uñas","El limón sabe sobre todo…|ácido|salado|umami"],
+s:"Experimento: con los ojos cerrados y ayuda de un adulto, prueba 3 alimentos seguros (sin alergias) con y sin la nariz tapada. Anota resultados."},
+i:{h:"Adventures (irregular past)",x:"Verbos irregulares: go → <b>went</b>; see → <b>saw</b>; eat → <b>ate</b>; have → <b>had</b>; make → <b>made</b>; swim → <b>swam</b>; be → <b>was / were</b>.",
+v:[["went","fui"],["saw","vi"],["ate","comí"],["had","tuve"],["made","hice"],["swam","nadé"],["was","era / estaba"],["bridge","puente"],["tent","tienda de campaña"],["map","mapa"]],
+q:["Past of «go»|went|goed|gone to","Past of «see»|saw|seed|seen","I ___ an apple.|ate|eated|eats yesterday","We ___ a bridge.|made|maked|makes","She ___ happy yesterday.|was|were|is","They ___ at the beach.|were|was|be","Past of «swim»|swam|swimmed|swum yesterday","«Tent» means…|tienda de campaña|mapa|puente"],
+lis:["We went to the mountains.","I saw an eagle.","They were very happy.","She made a map."],s:"Tell an adventure in 6 sentences using went, saw, ate, had, made."}});
+DAYS.push({date:"2026-12-16",planet:"Planeta Círculo",
+r:{t:"Mi calle por la mañana",x:"A las siete, mi calle todavía bosteza. La panadería es la primera en abrir los ojos y suelta un olor tibio que dobla la esquina. Frente a ella hay un árbol ancho, de corteza rugosa, donde discuten los gorriones. Las persianas suben una a una con un sonido de carraca. Don Julián barre la acera con movimientos lentos y saluda sin levantar mucho la voz. A las ocho todo cambia. Pasan bicicletas, mochilas de colores y un camión que hace temblar los cristales. El semáforo parpadea sobre la gente que tiene prisa. Solo el gato naranja de la ventana sigue inmóvil, redondo como un cojín, mirando el desfile. Cuando quiero recordar mi barrio, cierro los ojos y busco primero el olor del pan, después los pájaros y por último ese gato tranquilo.",
+q:["¿Qué abre primero?|La panadería|El colegio|El banco","¿Cómo es la corteza del árbol?|Rugosa|Lisa|Azul","¿Con qué se compara al gato?|Con un cojín|Con un camión|Con un árbol","«Mi calle todavía bosteza» significa que…|está empezando el día con calma|hay un gigante|está cerrada para siempre","¿Qué sentidos usa el texto?|Vista, olfato y oído|Solo gusto|Ninguno"]},
+m:{h:"Circunferencia, círculo, simetría y perímetro",x:"La <b>circunferencia</b> es la línea; el <b>círculo</b> incluye el interior. El <b>radio</b> va del centro al borde; el <b>diámetro</b> mide 2 radios. <b>Simetría</b>: dos mitades como en un espejo. <b>Traslación</b>: mover sin girar. <b>Perímetro</b>: suma de los lados.",k:["radius","diam","perim","radius"],p:"two",
+q:["La línea curva cerrada se llama…|circunferencia|círculo relleno|radio","Mover una figura sin girarla es una…|traslación|simetría|rotura","¿Cuántos ejes de simetría tiene un cuadrado?|4|2|1","El segmento que pasa por el centro y une dos puntos es el…|diámetro|radio|perímetro"]},
+l:{h:"El texto descriptivo",x:"Describir es «pintar con palabras». Ordena las ideas (de lo general a los detalles). Usa <b>adjetivos</b>, los <b>sentidos</b> y <b>comparaciones</b> («redondo como un cojín»).",
+q:["Describir sirve para…|decir cómo es algo|dar órdenes|calcular","¿Cuál es una comparación?|blanco como la nieve|la nieve cae|ayer nevó","¿Qué palabra apela al oído?|chirriante|amarillo|dulce","¿Qué palabra apela al olfato?|perfumado|brillante|ruidoso","¿Qué palabra apela al tacto?|rugoso|azul|agrio","«El viento susurra» es una…|personificación|noticia|división","Un buen orden es…|de lo general a lo particular|sin orden|solo el final","¿Qué palabras abundan al describir?|adjetivos|números romanos|órdenes","«Veloz como un rayo» compara con…|un rayo|un caracol|una mesa","¿Qué sentido usa «amargo»?|gusto|vista|oído"],
+d:["La panadería suelta un olor tibio.","El árbol tiene la corteza rugosa.","Un gato naranja mira desde la ventana."],w:"Describe tu barrio con 3 sentidos y 2 comparaciones.",n:90},
+c:{h:"Cuidar el sistema nervioso y los sentidos",x:"Buenos hábitos: <b>dormir</b> suficiente (a tu edad, de 9 a 12 horas), moverte cada día, comer variado y descansar de las pantallas. Para la vista: buena luz, mirar lejos de vez en cuando y no mirar al sol. Para el oído: volumen moderado y no meter objetos. Casco al montar en bici. Si algo duele o ves u oyes mal, avisa a un adulto.",
+q:["A los 10 años conviene dormir…|9 a 12 horas|3 horas|18 horas","Para cuidar los oídos…|usa volumen moderado|mete bastoncillos al fondo|pon música muy alta","¿Qué protege la cabeza en bici?|El casco|La gorra|Los guantes","¿Se puede mirar directamente al sol?|No|Sí, siempre|Solo un rato largo","Al usar pantallas conviene…|hacer pausas y mirar lejos|acercarse más|apagar la luz","Hacer ejercicio…|beneficia al cerebro|daña la memoria siempre|no sirve","Si ves borroso debes…|avisar a un adulto|callarlo|frotarte fuerte","La buena luz al leer protege la…|vista|audición|piel de los pies"],
+s:"Proyecto: empieza el cartel «Cómo funciona y cómo cuido mi cuerpo»."},
+i:{h:"Let's play a game (instructions)",x:"Para dar instrucciones usa el verbo al inicio: <b>Throw the dice. Move two squares.</b> Negativo: <b>Don't cheat.</b>",
+v:[["dice","dado"],["throw","lanzar"],["move","mover"],["square","casilla"],["card","carta"],["win","ganar"],["lose","perder"],["turn","turno"],["start","empezar"],["board game","juego de mesa"]],
+q:["___ the dice.|Throw|Throws|Throwing","___ cheat!|Don't|Not|No you","«Win» means…|ganar|perder|mover","It's your ___.|turn|dice|win","«Casilla» is…|square|card|start","___ three squares.|Move|Moves|Moving","«Lose» is…|perder|lanzar|empezar","Which is an instruction?|Take a card.|I took a card.|She takes cards."],
+lis:["Throw the dice.","Move two squares.","It is your turn.","Don't look at my cards."],s:"Invent a game and write 6 instructions."}});
+DAYS.push({date:"2026-12-17",planet:"Planeta Fracción",
+r:{t:"La pizza de los acuerdos",x:"El jueves, tres hermanos prepararon una pizza redonda. Alba quería champiñones, Bruno prefería maíz y Cloe no quería ninguna de las dos cosas. Antes de discutir, su madre les sugirió dibujar la pizza y dividirla en seis partes iguales. Cada uno decidiría los ingredientes de dos porciones, es decir, de un tercio. Amasaron juntos, extendieron la salsa y repartieron el queso. Bruno intentó colocar maíz en una porción de Cloe, pero recordó el acuerdo y lo devolvió a su sitio. Mientras la madre se encargaba del horno caliente, ellos pusieron la mesa. Cuando la pizza estuvo lista, Alba propuso intercambiar un trozo para probar sabores distintos. Cloe aceptó probar un champiñón pequeño. No le gustó mucho, aunque agradeció poder decidirlo por sí misma. Los tres limpiaron la cocina antes de jugar.",
+q:["¿En cuántas partes dividieron la pizza?|6|3|8","¿Qué fracción le tocó a cada uno?|Un tercio|Un sexto|La mitad","¿Quién usó el horno?|La madre|Bruno|Cloe","¿Qué propuso Alba?|Intercambiar un trozo|Comer sola|Quitar el queso","El tema principal es…|ponerse de acuerdo y repartir|aprender a nadar|comprar un horno"]},
+m:{h:"Fracciones y decimales (adelanto)",x:"En 3/4, el <b>denominador</b> (4) dice en cuántas partes iguales se divide y el <b>numerador</b> (3) cuántas se toman. Con igual denominador, es mayor la de mayor numerador. Decimales: 1,50 € = 1 euro y 50 céntimos. Alinea las comas al sumar o restar.",k:["frac","fracof","decsum","decsub"],p:"dec"},
+l:{h:"Repaso de acentuación y puntuación",x:"Recuerda: agudas con tilde si acaban en n, s o vocal; llanas si no acaban así; esdrújulas siempre. Hiato con i/u tónica: tilde. Punto cierra ideas; coma separa elementos.",
+q:["¿Cuál está bien escrita?|champiñón|champiñon|chámpiñon","¿Cuál está bien escrita?|azúcar|azucar|azucár","¿Cuál está bien escrita?|plátano|platano|platáno","¿Cuál está bien escrita?|maíz|maiz|máiz","¿Cuál está bien escrita?|horno|hórno|hornó","«Jueves» es llana y…|no lleva tilde|lleva tilde en la e|lleva tilde en la u","¿Qué frase está bien?|Alba, Bruno y Cloe amasaron.|Alba Bruno, y Cloe amasaron.|Alba, Bruno, y, Cloe amasaron.","¿Qué frase está bien?|¡Qué rica está!|Qué rica está!|¡Que rica esta.","«Está» (verbo) lleva tilde porque es…|aguda acabada en vocal|esdrújula|llana acabada en vocal","¿Cuál está bien escrita?|difícil decisión|dificil decisión|difícil decision"],
+d:["Alba quería champiñones y Bruno prefería maíz.","¿Quién encendió el horno?","¡Qué rica quedó la pizza del jueves!"],w:"Escribe una receta sencilla: ingredientes (con comas) y pasos numerados.",n:70},
+c:{h:"Proyecto: cómo funciona mi cuerpo",x:"Hoy unes todo lo aprendido. Las <b>células</b> forman <b>tejidos</b>, estos <b>órganos</b>, y los órganos <b>sistemas</b>. Los <b>sentidos</b> captan estímulos; los <b>nervios</b> llevan la señal; el <b>encéfalo</b> la interpreta; los <b>músculos</b> responden. Así cumples la función de <b>relación</b>.",
+q:["Ordena: ¿qué forman las células parecidas?|Tejidos|Sistemas|Organismos completos siempre","¿Qué lleva la señal al encéfalo?|Los nervios|Los huesos|Las uñas","¿Quién interpreta la señal?|El encéfalo|La piel|El estómago","¿Qué función cumplen sentidos y nervios?|Relación|Nutrición|Reproducción","¿Qué parte de la célula guarda la información genética?|Núcleo|Membrana|Citoplasma","Las personas pertenecen al reino…|Animales|Plantas|Protoctistas","Las personas son…|heterótrofas|autótrofas|inertes","Las personas son vertebradas porque tienen…|columna vertebral|alas|esporas"],
+s:"Termina tu cartel y preséntalo en voz alta a tu familia durante 3 minutos."},
+i:{h:"My plans (going to)",x:"Para planes: <b>am / is / are + going to + verbo</b>. I<b>'m going to</b> swim. She <b>is going to</b> read. Negativo: I'm <b>not</b> going to… Pregunta: <b>Are you going to…?</b>",
+v:[["tomorrow","mañana"],["next week","la próxima semana"],["holidays","vacaciones"],["travel","viajar"],["swim","nadar"],["camp","acampar"],["visit","visitar"],["ride a bike","montar en bici"],["learn","aprender"],["new school","colegio nuevo"]],
+q:["I ___ going to swim.|am|is|are","She ___ going to read.|is|are|am","They ___ going to camp.|are|is|am","___ you going to travel?|Are|Do|Is","I'm going to ___ English.|learn|learning|learned","He isn't ___ to play.|going|go|goes","«Tomorrow» means…|mañana|ayer|nunca","What are you going to do? — I ___ ride my bike.|am going to|going|will to going"],
+lis:["I am going to learn English.","She is going to visit her uncle.","Are you going to swim?","We are not going to camp."],s:"Write 6 plans for the holidays and your new school."}});
+DAYS.push({date:"2026-12-18",planet:"Misión Final",final:true,
+r:{t:"La carta para el futuro",x:"El último día de la expedición, Noa decidió escribir una carta para la persona que sería dentro de un año. Antes revisó su cuaderno desde la primera página. Encontró divisiones tachadas, dictados llenos de marcas y un dibujo de una célula que parecía un huevo frito. Se rió. Después comparó aquel dibujo con el de la semana pasada, que tenía membrana, núcleo y nombres claros. No había aprendido todo de golpe. Algunos temas le costaron varios intentos, y la tabla del siete todavía le hacía pensar. En la carta contó que pronto entraría en un colegio nuevo y que sentía nervios y ganas al mismo tiempo. Aconsejó a la Noa del futuro que preguntara cuando no entendiera algo y que invitara a jugar a quien estuviera solo. Luego cerró el sobre, anotó la fecha y lo guardó en una caja azul.",
+q:["¿Para quién escribió la carta?|Para ella misma en un año|Para su maestra|Para un astronauta","¿A qué se parecía su primer dibujo de la célula?|A un huevo frito|A una estrella|A un reloj","¿Cómo se sentía ante el colegio nuevo?|Con nervios y ganas|Solo con enfado|Sin ningún sentimiento","¿Qué consejo dio?|Preguntar cuando no entienda|No hablar con nadie|Dejar de dibujar","¿Qué idea transmite el texto?|Se aprende poco a poco|Nunca hay que equivocarse|Las cartas son inútiles"]},
+m:{h:"Prueba final de matemáticas",x:"Mezcla de todo lo practicado. Lee con calma, calcula en tu cuaderno y comprueba antes de responder.",k:["mul2","div2","combo","round","roman","pow","multiple","frac","decsum","perim","sum","sub"],p:"final"},
+l:{h:"Prueba final de lengua",x:"Demuestra lo que sabes. Después escribe tu carta para el futuro.",q:[],d:["Revisé mi cuaderno desde la primera página.","Aprendí que preguntar ayuda muchísimo.","Pronto conoceré compañeros en un colegio nuevo."],w:"Escribe una carta a tu «yo» del próximo año: qué aprendiste, cómo te sientes y un consejo.",n:100},
+c:{h:"Prueba final de ciencias naturales",x:"Preguntas de toda la expedición. Al final explica un tema con un esquema.",q:[],s:"Haz de memoria un esquema: célula, reinos, sistema nervioso o sentidos (elige uno) y explícalo."},
+i:{h:"Final challenge",x:"Show what you can do! Después, presentación oral de 2 minutos.",
+v:[["proud","orgulloso"],["ready","listo"],["goal","meta"],["practise","practicar"],["remember","recordar"],["well done","muy bien"]],
+q:[],lis:["My name is Noa and I am ready.","There are five senses.","Yesterday I wrote a letter.","I am going to go to a new school."],s:"Prepare a 2-minute talk: who you are, your school day, last weekend and your plans."}});
+
+"use strict";
+const KEY="mision-jero-v1";
+const BLOCKS=[
+ {id:"r",n:"Lectura",i:"📖",min:20,from:"8:40",to:"9:00"},
+ {id:"m",n:"Matemáticas",i:"🔢",min:45,from:"9:00",to:"9:45"},
+ {id:"p1",pause:true,n:"Pausa: muévete y toma agua",i:"🤸",min:15,from:"9:45",to:"10:00"},
+ {id:"l",n:"Lengua",i:"✏️",min:45,from:"10:00",to:"10:45"},
+ {id:"p2",pause:true,n:"Merienda y juego",i:"🍎",min:30,from:"10:45",to:"11:15"},
+ {id:"c",n:"Ciencias Naturales",i:"🔬",min:40,from:"11:15",to:"11:55"},
+ {id:"p3",pause:true,n:"Pausa",i:"🧃",min:10,from:"11:55",to:"12:05"},
+ {id:"i",n:"Inglés",i:"🗣️",min:35,from:"12:05",to:"12:40"},
+ {id:"z",n:"Cierre del día",i:"🌟",min:10,from:"12:40",to:"12:50"}];
+const STUDY=BLOCKS.filter(b=>!b.pause);
+const LEVELS=[[0,"Cadete"],[500,"Explorador"],[1500,"Piloto"],[3000,"Navegante"],[5500,"Ingeniero espacial"],[8500,"Capitán"],[12000,"Comandante"],[15500,"Leyenda galáctica"]];
+const BADGES={first:["🚀","Primer despegue","Completa un bloque"],day:["🪐","Planeta conquistado","Completa un día"],combo:["⚡","Rayo","10 aciertos seguidos"],perfect:["💎","Diamante","Un bloque con todo bien a la primera"],writer:["🖋️","Escritor","Escribe 600 palabras"],streak3:["🔥","En llamas","3 días seguidos"],week1:["🥉","Semana 1","Completa del 1 al 4 de diciembre"],week2:["🥈","Semana 2","Completa del 7 al 11"],week3:["🥇","Semana 3","Completa del 14 al 18"],math:["🧮","Mente veloz","150 aciertos de matemáticas"],extra:["🏋️","Entrenamiento extra","40 retos extra"],all:["👑","Misión cumplida","Los 14 días"]};
+
+let S={xp:0,avatar:"🧑‍🚀",days:{},combo:0,best:0,badges:{},extra:0,mathOk:0,reward:"",unlock:false,sound:true};
+let storageOK=true;
+try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(S,JSON.parse(t));}catch(e){storageOK=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOK=false}}
+
+const $=s=>document.querySelector(s);
+const app=()=>$("#app");
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){const v=attrs[k];if(k==="html")e.innerHTML=v;else if(k.startsWith("on"))e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v)}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c);return e}
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const dec=c=>(c/100).toFixed(2).replace(".",",");
+function roman(n){let s="";for(const [v,t] of [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]])while(n>=v){s+=t;n-=v}return s}
+function parseNum(s){s=s.replace(/[\s€]/g,"");if(!s)return NaN;if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");return Number(s)}
+
+/* ---------- generadores de matemáticas ---------- */
+const N=(q,a)=>({t:"num",q,a});
+const M=(q,ok,...bad)=>({t:"mc",q,opts:[ok,...bad]});
+const G={
+sum:r=>{const a=ri(r,1200,48000),b=ri(r,800,39000);return N(`${fmt(a)} + ${fmt(b)}`,a+b)},
+sub:r=>{const a=ri(r,9000,60000),b=ri(r,900,8900);return N(`${fmt(a)} − ${fmt(b)}`,a-b)},
+mul1:r=>{const a=ri(r,123,987),b=ri(r,3,9);return N(`${fmt(a)} × ${b}`,a*b)},
+mul2:r=>{const a=ri(r,112,689),b=ri(r,12,68);return N(`${a} × ${b}`,a*b)},
+mul3:r=>{const a=ri(r,112,398),b=ri(r,102,215);return N(`${a} × ${b}`,a*b)},
+dist:r=>{const a=ri(r,13,48),b=ri(r,2,8)*10,c=ri(r,2,9);return N(`${a} × ${b+c} = ${a} × ${b} + ${a} × ${c} = ¿?`,a*(b+c))},
+div1:r=>{const d=ri(r,3,9),c=ri(r,45,320);return N(`${fmt(d*c)} : ${d}`,c)},
+div2:r=>{const d=ri(r,11,38),c=ri(r,14,160);return N(`${fmt(d*c)} : ${d}`,c)},
+div3:r=>{const d=ri(r,11,32)*10+ri(r,0,5),c=ri(r,3,18);return N(`${fmt(d*c)} : ${d}`,c)},
+rem:r=>{const d=ri(r,6,24),c=ri(r,12,70),x=ri(r,1,d-1);return N(`¿Cuál es el RESTO de ${fmt(d*c+x)} : ${d}?`,x)},
+compose:r=>{const m=ri(r,1,8),t=ri(r,101,999),u=ri(r,11,999),n=m*1000000+t*1000+u;return N(`Escribe con cifras: ${m} ${m>1?"millones":"millón"}, ${t} mil y ${u} unidades`,n)},
+place:r=>{const d=shuffle(r,[1,2,3,4,5,6,7,8,9]).slice(0,7),i=ri(r,0,6),n=Number(d.join(""));return N(`En ${fmt(n)}, ¿cuánto VALE la cifra ${d[i]}?`,d[i]*10**(6-i))},
+compare:r=>{const a=ri(r,100000,899999),s=new Set([a]);while(s.size<3)s.add(a+ri(r,-90,90)*pick(r,[1,10,100]));const v=[...s],mx=Math.max(...v);return M("¿Cuál es el número MAYOR?",fmt(mx),...v.filter(x=>x!==mx).map(fmt))},
+round:r=>{const [p,nm]=pick(r,[[10,"las decenas"],[100,"las centenas"],[1000,"los millares"],[10000,"las decenas de millar"]]),n=ri(r,12000,980000);return N(`Redondea ${fmt(n)} a ${nm}`,Math.round(n/p)*p)},
+roman:r=>{const n=ri(r,4,399);return N(`¿Qué número es ${roman(n)}?`,n)},
+romanw:r=>{const n=ri(r,4,89);return {t:"txt",q:`Escribe ${n} en números romanos`,a:roman(n)}},
+combo:r=>{const a=ri(r,8,60),b=ri(r,3,9),c=ri(r,3,12),d=ri(r,2,b*c>30?20:5);return N(`${a} + ${b} × ${c} − ${d}`,a+b*c-d)},
+comboP:r=>{const a=ri(r,4,20),b=ri(r,3,15),c=ri(r,3,9),d=ri(r,2,20);return N(`(${a} + ${b}) × ${c} − ${d}`,(a+b)*c-d)},
+pow:r=>{const e=pick(r,[2,2,3]),b=e===2?ri(r,3,15):ri(r,2,6);return N(`${b}<sup>${e}</sup>`,b**e)},
+pow10:r=>{const e=ri(r,2,6);return N(`10<sup>${e}</sup>`,10**e)},
+multiple:r=>{const b=ri(r,6,14),k=ri(r,3,9);return M(`¿Cuál es múltiplo de ${b}?`,String(b*k),String(b*k+1),String(b*k-2),String(b*k+3))},
+divisor:r=>{const n=pick(r,[24,30,36,40,48,54,60,72]),ds=[],no=[];for(let i=2;i<n;i++)(n%i?no:ds).push(i);return M(`¿Cuál es divisor de ${n}?`,String(pick(r,ds)),...shuffle(r,no.filter(x=>x<20)).slice(0,3).map(String))},
+divis:r=>{const d=pick(r,[2,3,5]),k=ri(r,25,160),ok=d*k,bad=new Set();while(bad.size<3){const x=ri(r,50,500);if(x%d)bad.add(x)}return M(`¿Cuál es divisible entre ${d}?`,String(ok),...[...bad].map(String))},
+angle:r=>{const [a,n]=pick(r,[[ri(r,10,85),"agudo"],[90,"recto"],[ri(r,95,175),"obtuso"],[180,"llano"]]);return M(`Un ángulo de ${a}° es…`,n,...["agudo","recto","obtuso","llano"].filter(x=>x!==n))},
+triang:r=>{const a=ri(r,6,12),k=pick(r,["equilátero","isósceles","escaleno"]),s=k==="equilátero"?[a,a,a]:k==="isósceles"?[a,a,a-ri(r,2,4)]:[a,a-1,a-3];return M(`Triángulo con lados de ${s.join(", ")} cm. Es…`,k,...["equilátero","isósceles","escaleno"].filter(x=>x!==k))},
+tri180:r=>{const a=ri(r,30,90),b=ri(r,25,80);return N(`Un triángulo tiene ángulos de ${a}° y ${b}°. ¿Cuánto mide el tercero?`,180-a-b)},
+perim:r=>{if(r()<.5){const a=ri(r,6,45),b=ri(r,3,30);return N(`Perímetro de un rectángulo de ${a} cm × ${b} cm (en cm)`,2*(a+b))}const l=ri(r,4,25),k=pick(r,[[3,"triángulo equilátero"],[4,"cuadrado"],[5,"pentágono regular"],[6,"hexágono regular"]]);return N(`Perímetro de un ${k[1]} de lado ${l} cm`,k[0]*l)},
+radius:r=>{const x=ri(r,3,60);return N(`El diámetro de un círculo mide ${2*x} cm. ¿Cuánto mide el radio?`,x)},
+diam:r=>{const x=ri(r,3,60);return N(`El radio mide ${x} cm. ¿Cuánto mide el diámetro?`,2*x)},
+frac:r=>{const d=ri(r,5,12),s=shuffle(r,Array.from({length:d-1},(_,i)=>i+1)).slice(0,3),mx=Math.max(...s);return M("¿Qué fracción es MAYOR?",`${mx}/${d}`,...s.filter(x=>x!==mx).map(x=>`${x}/${d}`))},
+fracof:r=>{const d=ri(r,2,8),n=ri(r,1,d-1),k=ri(r,3,15);return N(`¿Cuánto es ${n}/${d} de ${d*k}?`,n*k)},
+decsum:r=>{const a=ri(r,120,2500),b=ri(r,35,1900);return N(`${dec(a)} € + ${dec(b)} €`,(a+b)/100)},
+decsub:r=>{const a=ri(r,1500,5000),b=ri(r,125,1400);return N(`${dec(a)} € − ${dec(b)} €`,(a-b)/100)}
+};
+const PROB={
+basic:[r=>{const n=ri(r,3,6),p=ri(r,2,6),t=pick(r,[50,100]);return N(`Compras ${n} cuadernos de ${p} € y pagas con ${t} €. ¿Cuántos euros te devuelven?`,t-n*p)},r=>{const a=ri(r,120,480),b=ri(r,60,300);return N(`Un libro tiene ${a+b} páginas. Has leído ${a}. ¿Cuántas faltan?`,b)},r=>{const n=ri(r,4,9),k=ri(r,12,36);return N(`En ${n} cajas hay ${k} lápices en cada una. ¿Cuántos lápices hay?`,n*k)},r=>{const g=ri(r,4,9),k=ri(r,8,25);return N(`Repartes ${g*k} cromos entre ${g} amigos en partes iguales. ¿Cuántos recibe cada uno?`,k)}],
+mult:[r=>{const a=ri(r,12,35),b=ri(r,14,48);return N(`Un huerto tiene ${a} filas con ${b} plantas cada una. ¿Cuántas plantas hay?`,a*b)},r=>{const a=ri(r,15,45),b=ri(r,12,28);return N(`Un cine tiene ${b} filas de ${a} butacas. Hay ${a} butacas ocupadas. ¿Cuántas quedan libres?`,a*b-a)},r=>{const p=ri(r,115,365),d=ri(r,14,31);return N(`Una panadería hace ${p} panes al día. ¿Cuántos hace en ${d} días?`,p*d)},r=>{const c=ri(r,6,18),s=ri(r,12,24),x=ri(r,20,90);return N(`Hay ${c} paquetes de ${s} galletas y ${x} galletas sueltas. ¿Cuántas hay en total?`,c*s+x)}],
+two:[r=>{const a=ri(r,4,9),p=ri(r,6,18),q=ri(r,5,25);return N(`Compras ${a} entradas de ${p} € y unas palomitas de ${q} €. ¿Cuánto pagas?`,a*p+q)},r=>{const n=ri(r,5,12),k=ri(r,15,30),x=ri(r,12,60);return N(`Hay ${n} cajas con ${k} naranjas. Se venden ${x}. ¿Cuántas quedan?`,n*k-x)},r=>{const g=ri(r,4,8),c=ri(r,12,25),x=ri(r,2,g)*g;return N(`Juntas ${g*c-x} fichas y te regalan ${x}. Las repartes entre ${g} niños. ¿Cuántas recibe cada uno?`,c)},r=>{const a=ri(r,250,900),b=ri(r,40,180);return N(`Por la mañana visitan el museo ${a} personas y por la tarde ${b} menos. ¿Cuántas van en todo el día?`,2*a-b)}],
+div:[r=>{const d=ri(r,12,28),c=ri(r,14,40);return N(`${d*c} alumnos viajan en grupos de ${d}. ¿Cuántos grupos se forman?`,c)},r=>{const d=ri(r,12,24),c=ri(r,15,45),x=ri(r,1,d-1);return N(`Guardas ${d*c+x} huevos en cajas de ${d}. ¿Cuántas cajas llenas completas?`,c)},r=>{const d=ri(r,12,24),c=ri(r,15,45),x=ri(r,1,d-1);return N(`Pones ${d*c+x} fotos en páginas de ${d}. Después de llenar las páginas completas, ¿cuántas fotos sobran?`,x)},r=>{const m=12,c=ri(r,25,95);return N(`Pagas una bicicleta de ${m*c} € en ${m} cuotas iguales. ¿De cuánto es cada cuota?`,c)}],
+dec:[r=>{const a=ri(r,120,450),b=ri(r,90,380);return N(`Un jugo cuesta ${dec(a)} € y un bocadillo ${dec(b)} €. ¿Cuánto pagas por los dos?`,(a+b)/100)},r=>{const a=ri(r,215,885);return N(`Pagas con 10 € algo que cuesta ${dec(a)} €. ¿Cuánto te devuelven?`,(1000-a)/100)},r=>{const k=ri(r,3,9),n=pick(r,[4,5,6,8]);return N(`Una pizza se corta en ${n} partes iguales. ¿Cuántas porciones hay en ${k} pizzas?`,k*n)},r=>{const d=pick(r,[3,4,5]),k=ri(r,6,14);return N(`De ${d*k} canicas, 1/${d} son azules. ¿Cuántas son azules?`,k)}]
+};
+PROB.final=[PROB.two[0],PROB.mult[0],PROB.div[2],PROB.dec[1]];
+
+/* ---------- preguntas por bloque (estables por día) ---------- */
+const mcFrom=(s,seed)=>{const [q,ok,...bad]=s.split("|");return {t:"mc",q,opts:[ok,...bad]}};
+function sample(key,part,n,seed){const all=DAYS.slice(0,13).flatMap(d=>d[part].q||[]);return shuffle(rng(seed),all).slice(0,n)}
+function questions(n,b){
+ const d=DAYS[n],r=rng(7919*(n+1)+b.charCodeAt(0));let out=[];
+ if(b==="m"){
+  const mental=[];for(let i=0;i<10;i++){const a=ri(r,3,12),c=ri(r,3,12),x=ri(r,25,180),y=ri(r,15,90);mental.push([N(`${a} × ${c}`,a*c),N(`${x} + ${y}`,x+y),N(`${x+y} − ${y}`,x),N(`${a*c} : ${a}`,c),N(`${a} × ${c*10}`,a*c*10)][i%5])}
+  mental.forEach((q,i)=>q.sec=i===0?"1 · Calentamiento mental (sin escribir)":null);
+  const main=[],seen=new Set();for(let i=0;main.length<(d.final?24:16)&&i<200;i++){const q=G[d.m.k[i%d.m.k.length]](r),key=q.q+q.a;if(!seen.has(key)){seen.add(key);main.push(q)}}
+  (d.m.q||[]).forEach(s=>main.push(mcFrom(s)));main[0].sec="2 · Entrenamiento del tema";
+  const pr=PROB[d.m.p].map(f=>f(r));pr[0].sec="3 · Problemas (usa tu cuaderno)";
+  out=[...mental,...main,...pr];
+ }else{
+  let src=d[b].q;if(d.final&&b!=="r")src=sample(n,b,b==="i"?14:16,100+b.charCodeAt(0));
+  out=src.map(s=>mcFrom(s));
+  if(b==="l"||b==="i"){const list=b==="l"?d.l.d:d.i.lis;list.forEach((s,i)=>out.push({t:b==="l"?"dict":"listen",q:`${b==="l"?"Dictado":"Listening"} ${i+1}`,a:s,sec:i===0?(b==="l"?"Dictado: escucha y escribe con mayúsculas, tildes y signos":"Listen and write (escucha y escribe)"):null}))}
+ }
+ out.forEach((q,i)=>{q.id=b+i;if(q.opts){q.a=q.opts[0];q.show=shuffle(rng(n*1000+i*31+b.charCodeAt(0)),q.opts)}});
+ return out;
+}
+
+/* ---------- estado ---------- */
+const dayS=n=>S.days[n]||(S.days[n]={b:{}});
+const blk=(n,id)=>dayS(n).b[id]||(dayS(n).b[id]={ans:{},text:{},chk:{}});
+const isDone=(n,id)=>!!(S.days[n]&&S.days[n].b[id]&&S.days[n].b[id].done);
+const dayDone=n=>STUDY.every(b=>isDone(n,b.id));
+const doneCount=n=>STUDY.filter(b=>isDone(n,b.id)).length;
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const unlocked=n=>S.unlock||DAYS[n].date<=today();
+const nice=iso=>new Date(iso+"T12:00:00").toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"});
+function level(){let i=0;LEVELS.forEach((l,k)=>{if(S.xp>=l[0])i=k});return i}
+function streak(){let last=-1;for(let i=0;i<14;i++)if(dayDone(i))last=i;let c=0;while(last>=0&&dayDone(last)){c++;last--}return c}
+const words=t=>(t||"").trim().split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).length;
+
+/* ---------- efectos ---------- */
+let AC;
+function beep(f){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();f.forEach((hz,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=hz;o.type="triangle";const t=AC.currentTime+i*.1;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+function toast(msg){const t=el("div",{class:"toast",html:msg});$("#toasts").append(t);setTimeout(()=>t.remove(),3200)}
+function party(){beep([523,659,784,1047]);for(let i=0;i<36;i++){const s=el("span",{class:"conf"},pick(Math.random,["⭐","✨","🎉","🪐","🚀"]));s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.6+"s";document.body.append(s);setTimeout(()=>s.remove(),3000)}}
+function addXP(v){const a=level();S.xp+=v;if(level()>a){toast(`🎖️ ¡Subiste de nivel! Ahora eres <b>${LEVELS[level()][1]}</b>`);party()}save();hud()}
+function badge(k){if(S.badges[k])return;S.badges[k]=today();toast(`${BADGES[k][0]} Insignia nueva: <b>${BADGES[k][1]}</b>`);party();save()}
+function checkBadges(){
+ if(Object.keys(S.days).some(n=>STUDY.some(b=>isDone(n,b.id))))badge("first");
+ if(DAYS.some((_,i)=>dayDone(i)))badge("day");
+ if(streak()>=3)badge("streak3");
+ const rng_=(a,b)=>{for(let i=a;i<=b;i++)if(!dayDone(i))return false;return true};
+ if(rng_(0,3))badge("week1");if(rng_(4,8))badge("week2");if(rng_(9,13))badge("week3");if(rng_(0,13))badge("all");
+ let w=0;Object.values(S.days).forEach(d=>Object.values(d.b).forEach(b=>Object.values(b.text||{}).forEach(t=>w+=words(t))));if(w>=600)badge("writer");
+ if(S.mathOk>=150)badge("math");if(S.extra>=40)badge("extra");if(S.best>=10)badge("combo");
+}
+let voices=[];
+function loadVoices(){try{voices=speechSynthesis.getVoices()}catch(e){}}
+function speak(text,lang,slow){try{const u=new SpeechSynthesisUtterance(text);u.lang=lang;const v=voices.find(v=>v.lang.replace("_","-").startsWith(lang))||voices.find(v=>v.lang.startsWith(lang.slice(0,2)));if(v)u.voice=v;u.rate=slow?.6:.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("Este navegador no puede leer en voz alta. Pide a un adulto que lo lea.")}}
+
+/* ---------- cronómetros ---------- */
+const TM={ids:[]};
+const stopTimers=()=>{TM.ids.forEach(clearInterval);TM.ids=[]};
+function timerUI(n,b){
+ const B=BLOCKS.find(x=>x.id===b),st=blk(n,b);if(st.left==null)st.left=B.min*60;
+ const clock=el("b",{class:"clock"}),bar=el("i"),btn=el("button",{class:"btn alt"});
+ const left=()=>st.end?Math.max(0,Math.round((st.end-Date.now())/1000)):st.left;
+ const paint=()=>{const s=left();clock.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;bar.style.width=(100-s/(B.min*60)*100)+"%";btn.textContent=st.end?"⏸ Pausar":s===0?"↺ Reiniciar":"▶ Iniciar reloj";if(st.end&&s===0){st.end=null;st.left=0;save();beep([880,660,880]);toast(`⏰ Terminó el tiempo de <b>${B.n}</b>`);paint()}};
+ btn.onclick=()=>{if(st.end){st.left=left();st.end=null}else{if(st.left<=0)st.left=B.min*60;st.end=Date.now()+st.left*1000}save();paint()};
+ TM.ids.push(setInterval(paint,500));paint();
+ return el("div",{class:"timer"},el("span",{},"⏱️ "+B.min+" min"),clock,btn,el("div",{class:"bar"},bar));
+}
+
+/* ---------- vistas ---------- */
+let view={v:"home"};
+function go(v){view=v;stopTimers();try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
+function hud(){const i=level(),a=LEVELS[i][0],z=LEVELS[i+1]?LEVELS[i+1][0]:S.xp||1;
+ $("#hud").replaceChildren(
+ el("button",{class:"ava","aria-label":"Inicio",onclick:()=>go({v:"home"})},S.avatar),
+ el("div",{class:"lvl"},el("b",{},`Nivel ${i+1}: ${LEVELS[i][1]}`),el("div",{class:"bar"},el("i",{style:`width:${LEVELS[i+1]?Math.min(100,(S.xp-a)/(z-a)*100):100}%`})),el("small",{},LEVELS[i+1]?`${fmt(S.xp)} / ${fmt(z)} puntos`:`${fmt(S.xp)} puntos`)),
+ el("div",{class:"stat",title:"Días seguidos"},"🔥 "+streak()),el("div",{class:"stat",title:"Aciertos seguidos"},"⚡ "+S.combo))}
+function nowMsg(){const i=DAYS.findIndex(d=>d.date===today());if(i<0)return today()<DAYS[0].date?"🛰️ La expedición despega el martes 1 de diciembre a las 8:40.":today()>DAYS[13].date?"🏁 La expedición terminó. ¡Revisa tus logros!":"🌙 Hoy no hay misión. Descansa o repasa un planeta.";
+ const d=new Date(),m=d.getHours()*60+d.getMinutes(),mm=s=>{const [h,x]=s.split(":");return h*60+ +x};
+ const b=BLOCKS.find(b=>m>=mm(b.from)&&m<mm(b.to));if(b)return `🕒 Según el horario, ahora toca: <b>${b.i} ${b.n}</b> (hasta las ${b.to})`;
+ return m<520?"☀️ La misión de hoy empieza a las 8:40.":dayDone(i)?"🎉 Misión de hoy completada. Tarde de deporte, arte o música.":`📌 Te faltan ${6-doneCount(i)} bloques de hoy.`}
+function render(){hud();app().replaceChildren();({home:vHome,day:vDay,block:vBlock,adult:vAdult})[view.v]()}
+function vHome(){
+ const total=DAYS.reduce((s,_,i)=>s+doneCount(i),0),ti=DAYS.findIndex(d=>d.date===today());
+ app().append(el("section",{class:"hero"},el("h1",{},"Misión Galaxia 5.º"),el("p",{},"14 planetas · del 1 al 18 de diciembre · lunes a viernes"),el("div",{class:"now",html:nowMsg()}),
+  ti>=0?el("button",{class:"btn big",onclick:()=>go({v:"day",n:ti})},"🚀 Ir a la misión de hoy"):null));
+ app().append(el("div",{class:"card"},el("b",{},`Avance de la expedición: ${total} de 84 bloques (${Math.round(total/84*100)} %)`),el("div",{class:"bar"},el("i",{style:`width:${total/84*100}%`})),
+  el("p",{},"Elige tu tripulante:"),el("div",{class:"row"},["🧑‍🚀","👨‍🚀","🤖","🦊","🐯","🐼","🦖","🐙"].map(a=>el("button",{class:"pickA"+(a===S.avatar?" on":""),onclick:()=>{S.avatar=a;save();render()}},a))),
+  S.reward?el("p",{class:"reward"},"🎁 Recompensa de la semana: "+S.reward):null));
+ [["Semana 1",0,4],["Semana 2",4,9],["Semana 3",9,14]].forEach(([t,a,z])=>{app().append(el("h2",{},t),el("div",{class:"map"},DAYS.slice(a,z).map((d,k)=>{const i=a+k,c=doneCount(i),lock=!unlocked(i);const stars=STUDY.reduce((s,b)=>s+((S.days[i]&&S.days[i].b[b.id]&&S.days[i].b[b.id].stars)||0),0);
+  return el("button",{class:"planet"+(c===6?" done":"")+(d.date===today()?" today":"")+(lock?" lock":""),onclick:()=>lock?toast(`🔒 Este planeta se abre el ${nice(d.date)}.`):go({v:"day",n:i})},
+   el("span",{class:"orb",style:`--h:${(i*47)%360}`},lock?"🔒":c===6?"🏆":String(i+1)),el("b",{},d.planet),el("small",{},nice(d.date)),el("small",{},`${c}/6 bloques · ⭐ ${stars}`))})))});
+ app().append(el("h2",{},"Insignias"),el("div",{class:"badges"},Object.entries(BADGES).map(([k,b])=>el("div",{class:"badge"+(S.badges[k]?" on":"")},el("span",{},b[0]),el("b",{},b[1]),el("small",{},b[2])))));
+ app().append(el("div",{class:"row foot"},el("button",{class:"btn alt",onclick:()=>go({v:"adult"})},"👨‍👩‍👦 Panel del adulto"),el("button",{class:"btn alt",onclick:()=>{S.sound=!S.sound;save();render()}},S.sound?"🔊 Sonido activo":"🔇 Sin sonido")));
+ if(!storageOK)app().append(el("p",{class:"warn"},"⚠️ Este navegador no guarda el avance. No cierres la página o usa otro navegador."));
+}
+function vDay(){
+ const n=view.n,d=DAYS[n];
+ app().append(el("button",{class:"btn alt",onclick:()=>go({v:"home"})},"← Mapa"),el("h1",{},`Día ${n+1} · ${d.planet}`),el("p",{},nice(d.date)),el("div",{class:"bar"},el("i",{style:`width:${doneCount(n)/6*100}%`})));
+ BLOCKS.forEach(b=>{
+  if(b.pause){const box=el("div",{class:"pause"},el("span",{},`${b.i} ${b.from}–${b.to} · ${b.n}`));box.append(el("button",{class:"btn alt",onclick:e=>{e.target.replaceWith(timerUI(n,b.id))}},"Cronómetro"));app().append(box);return}
+  const st=S.days[n]&&S.days[n].b[b.id],topic=b.id==="z"?"Reflexiona y planea tu tarde":b.id==="r"?d.r.t:d[b.id].h;
+  app().append(el("button",{class:"mission"+(isDone(n,b.id)?" done":""),onclick:()=>go({v:"block",n,b:b.id})},el("span",{class:"ic"},b.i),el("span",{class:"mt"},el("b",{},b.n),el("small",{},topic),el("small",{},`${b.from}–${b.to}`)),el("span",{class:"state"},isDone(n,b.id)?"⭐".repeat(st.stars||1):st&&Object.keys(st.ans).length?"En curso ▶":"Empezar ▶")))});
+ if(dayDone(n))app().append(el("div",{class:"card win"},el("h2",{},"🏆 ¡Planeta conquistado!"),el("p",{},"Hiciste los 6 bloques. Ahora toca deporte, arte o música.")));
+}
+function card(title,...kids){return el("div",{class:"card"},title?el("h3",{},title):null,...kids)}
+let refresh=()=>{};
+function writing(n,b,key,label,min){
+ const st=blk(n,b),c=el("small",{class:"count"}),ta=el("textarea",{rows:key==="main"?9:4,spellcheck:"false","aria-label":label,placeholder:"Escribe aquí…"});ta.value=st.text[key]||"";
+ const up=()=>{const w=words(ta.value);c.textContent=`${w} de ${min} palabras ${w>=min?"✅":""}`};
+ ta.oninput=()=>{st.text[key]=ta.value;save();up();refresh()};up();return el("div",{},el("p",{html:label}),ta,c)}
+function check(n,b,key,label){const st=blk(n,b),i=el("input",{type:"checkbox"});i.checked=!!st.chk[key];i.onchange=()=>{st.chk[key]=i.checked;save();refresh()};return el("label",{class:"chk"},i,el("span",{},label))}
+const norm=(s,loose)=>{s=s.normalize("NFC").replace(/[’‘]/g,"'").trim().replace(/\s+/g," ");return loose?s.toLowerCase().replace(/\bi'm\b/g,"i am").replace(/[.,!?¿¡]/g,""):s};
+function qCard(n,b,q,num){
+ const st=blk(n,b),box=el("div",{class:"q",id:"q-"+q.id}),fb=el("div",{class:"fb","aria-live":"polite"});
+ const a=()=>st.ans[q.id]||(st.ans[q.id]={tries:0});
+ const finish=()=>{const x=st.ans[q.id];if(!x||!x.done)return;box.classList.add(x.ok?"ok":"ko");box.querySelectorAll("input,.opt,.send").forEach(e=>e.disabled=true);
+  box.querySelectorAll(".opt").forEach(o=>{if(o.dataset.v===String(q.a))o.classList.add("right")});
+  fb.textContent=x.ok?(x.tries===1?"✅ ¡Correcto a la primera!":"✅ ¡Lo lograste!"):`📌 Respuesta correcta: ${typeof q.a==="number"?String(q.a).includes(".")?q.a.toFixed(2).replace(".",","):fmt(q.a):q.a}`};
+ const answer=(ok,val)=>{const x=a();if(x.done)return;x.tries++;x.val=val;
+  if(ok){x.done=true;x.ok=true;const first=x.tries===1;if(first){S.combo++;S.best=Math.max(S.best,S.combo);if(S.combo%5===0){toast(`⚡ Combo de ${S.combo}: +15 puntos`);addXP(15)}}if(b==="m")S.mathOk++;addXP(first?10:4);beep([660,880])}
+  else{S.combo=0;beep([220]);if(x.tries>=2){x.done=true;x.ok=false}else fb.textContent="🔁 Casi. Revisa y prueba una vez más."}
+  save();finish();hud();checkBadges();refresh()};
+ box.append(el("div",{class:"qt",html:`<span>${num}</span> ${q.q}`}));
+ if(q.t==="mc"){box.append(el("div",{class:"opts"},q.show.map(o=>el("button",{class:"opt","data-v":o,onclick:e=>{if(o!==q.a){e.currentTarget.classList.add("bad");e.currentTarget.disabled=true}answer(o===q.a,o)}},o))))}
+ else{const long=q.t==="dict"||q.t==="listen",lang=q.t==="dict"?"es-ES":"en-GB";
+  const inp=el("input",{type:"text",inputmode:q.t==="num"?"decimal":"text",autocomplete:"off",autocapitalize:"off",spellcheck:"false","aria-label":"Tu respuesta",class:long?"wide":""});
+  const saved=st.ans[q.id];if(saved&&saved.val!=null)inp.value=saved.val;
+  const send=()=>{const v=inp.value.trim();if(!v)return;let ok;if(q.t==="num"){const p=parseNum(v);if(isNaN(p)){fb.textContent="Escribe solo un número.";return}ok=Math.abs(p-q.a)<.001}else if(q.t==="txt")ok=v.toUpperCase()===q.a;else ok=norm(v,q.t==="listen")===norm(q.a,q.t==="listen");answer(ok,v)};
+  inp.onkeydown=e=>{if(e.key==="Enter")send()};
+  if(long){const reveal=el("details",{},el("summary",{},"¿No se oye? Que lo lea un adulto"),el("p",{class:"secret"},q.a));box.append(el("div",{class:"row"},el("button",{class:"btn alt",onclick:()=>speak(q.a,lang)},"🔊 Escuchar"),el("button",{class:"btn alt",onclick:()=>speak(q.a,lang,true)},"🐢 Despacio")),reveal)}
+  box.append(el("div",{class:"row"},inp,el("button",{class:"btn send",onclick:send},"Comprobar")))}
+ box.append(fb);finish();return box;
+}
+function quiz(n,b,list){const w=el("div",{});list.forEach((q,i)=>{if(q.sec)w.append(el("h3",{class:"sec"},q.sec));w.append(qCard(n,b,q,i+1))});return w}
+function memory(n,vocab){
+ const st=blk(n,"i"),pairs=shuffle(rng(n+55),vocab).slice(0,6),cards=shuffle(rng(n+99),pairs.flatMap((p,k)=>[{k,t:p[0]},{k,t:p[1]}]));
+ let open=[],found=0;const info=el("p",{},st.chk.memo?"✅ Juego completado. Puedes repetirlo.":"Encuentra las 6 parejas inglés–español.");
+ const grid=el("div",{class:"memo"},cards.map(c=>{const btn=el("button",{class:"mc"},"❔");btn.onclick=()=>{if(open.length===2||btn.classList.contains("up"))return;btn.classList.add("up");btn.textContent=c.t;open.push({c,btn});if(open.length===2){const [x,y]=open;if(x.c.k===y.c.k){x.btn.classList.add("hit");y.btn.classList.add("hit");open=[];beep([700,900]);if(++found===6){if(!st.chk.memo){st.chk.memo=true;addXP(40);toast("🧠 ¡Memoria completada! +40")}save();info.textContent="✅ ¡Completado!";refresh()}}else setTimeout(()=>{open.forEach(o=>{o.btn.classList.remove("up");o.btn.textContent="❔"});open=[]},900)}};return btn}));
+ return card("🧠 Juego de memoria",info,grid)}
+function extra(){
+ const host=el("div",{}),keys=DAYS[view.n].m.k;
+ const next=()=>{const q=G[pick(Math.random,keys)](Math.random),fb=el("div",{class:"fb"});let done=false;
+  const res=ok=>{if(done)return;done=true;if(ok){S.extra++;addXP(5);beep([660,880]);checkBadges()}fb.textContent=ok?"✅ +5 puntos":`📌 Era ${q.a}`;fb.after(el("button",{class:"btn",onclick:next},"Otro reto →"))};
+  let body;if(q.t==="mc")body=el("div",{class:"opts"},shuffle(Math.random,q.opts).map(o=>el("button",{class:"opt",onclick:()=>res(o===q.opts[0])},o)));
+  else{const i=el("input",{type:"text","aria-label":"Respuesta del reto"}),s=()=>{if(i.value.trim())res(q.t==="num"?Math.abs(parseNum(i.value)-q.a)<.001:i.value.trim().toUpperCase()===q.a)};i.onkeydown=e=>{if(e.key==="Enter")s()};body=el("div",{class:"row"},i,el("button",{class:"btn",onclick:s},"Comprobar"));}
+  if(q.t==="mc")q.a=q.opts[0];
+  host.replaceChildren(el("div",{class:"q"},el("div",{class:"qt",html:q.q}),body,fb))};
+ return card("🏋️ Retos extra sin límite (si te sobra tiempo)",el("button",{class:"btn alt",onclick:e=>{e.target.remove();next()}},"Dame un reto"),host)}
+function vBlock(){
+ const {n,b}=view,d=DAYS[n],B=BLOCKS.find(x=>x.id===b),st=blk(n,b);
+ app().append(el("button",{class:"btn alt",onclick:()=>go({v:"day",n})},"← Día "+(n+1)),el("h1",{},`${B.i} ${B.n}`),timerUI(n,b));
+ let qs=[],needs=[];
+ const needW=(k,m,t)=>needs.push([()=>words(st.text[k])>=m,t]);
+ const needC=(k,t)=>needs.push([()=>st.chk[k],t]);
+ const add=(...x)=>app().append(...x);
+ if(b==="r"){qs=questions(n,b);
+  add(card(d.r.t,el("p",{class:"read"},d.r.x),el("button",{class:"btn alt",onclick:()=>speak(d.r.x,"es-ES")},"🔊 Escuchar (después de leerlo)")),card(null,check(n,b,"aloud","Leí el texto en silencio y luego en voz alta")),card("Comprensión",quiz(n,b,qs)),card("Cuéntalo con tus palabras",writing(n,b,"main","Resume la historia: qué pasó al principio, en la mitad y al final.",30)));
+  needC("aloud","leer en voz alta");needW("main",30,"resumen de 30 palabras")}
+ else if(b==="m"){qs=questions(n,b);
+  add(card(d.m.h,el("p",{class:"lesson",html:d.m.x})),card(null,quiz(n,b,qs)),card("Explica como un maestro",writing(n,b,"main","Elige un problema y explica paso a paso cómo lo resolviste.",20)),extra());needW("main",20,"explicación de 20 palabras")}
+ else if(b==="l"){qs=questions(n,b);
+  add(card(d.l.h,el("p",{class:"lesson",html:d.l.x})),card(null,quiz(n,b,qs)),card("✍️ Taller de escritura",writing(n,b,"main",d.l.w,d.l.n),check(n,b,"rev","Revisé mayúsculas, puntos, tildes y palabras repetidas"),check(n,b,"adult","Un adulto leyó mi texto (+30 puntos)")));
+  needW("main",d.l.n,`texto de ${d.l.n} palabras`);needC("rev","revisar el texto")}
+ else if(b==="c"){qs=questions(n,b);
+  add(card(d.c.h,el("p",{class:"lesson",html:d.c.x}),el("button",{class:"btn alt",onclick:()=>speak(d.c.x.replace(/<[^>]+>/g,""),"es-ES")},"🔊 Escuchar la lección")),card("Pon a prueba tu ciencia",quiz(n,b,qs)),card("🔑 Mis palabras clave",writing(n,b,"keys","Escribe 3 palabras clave y qué significa cada una.",18)),card("🗺️ Reto de cuaderno",el("p",{},d.c.s),writing(n,b,"main","Anota aquí tu respuesta o describe tu esquema.",25),check(n,b,"draw","Hice mi esquema en el cuaderno"),check(n,b,"say","Lo expliqué en voz alta durante 2 minutos")));
+  needW("keys",18,"palabras clave");needW("main",25,"reto escrito");needC("draw","esquema");needC("say","explicación oral")}
+ else if(b==="i"){qs=questions(n,b);
+  add(card(d.i.h,el("p",{class:"lesson",html:d.i.x})),card("📚 New words (toca para escuchar y repite 2 veces)",el("div",{class:"vocab"},d.i.v.map(([en,es])=>el("button",{class:"word",onclick:()=>speak(en,"en-GB")},el("b",{},"🔊 "+en),el("small",{},es))))),memory(n,d.i.v),card("Practice",quiz(n,b,qs)),card("✍️ Writing & speaking",writing(n,b,"main",d.i.s,n===0?30:35),check(n,b,"say","I read my text aloud twice (lo leí en voz alta dos veces)"),check(n,b,"adult","Un adulto me escuchó (+30 puntos)")));
+  needC("memo","juego de memoria");needW("main",n===0?30:35,"writing");needC("say","leer en voz alta")}
+ else{
+  const moods=["😀 Genial","🙂 Bien","😐 Regular","😕 Me costó"];
+  const row=el("div",{class:"row"});const paint=()=>row.replaceChildren(...moods.map(m=>el("button",{class:"opt"+(st.mood===m?" right":""),onclick:()=>{st.mood=m;save();paint();refresh()}},m)));paint();
+  add(card("¿Cómo te fue hoy?",row),card("Mi bitácora",writing(n,b,"learn","Hoy aprendí…",15),writing(n,b,"hard","Lo que más me costó fue… y mañana intentaré…",12)),card("Plan de la tarde",check(n,b,"sport","Haré 45–60 minutos de deporte, arte o música"),check(n,b,"tidy","Ordené mi puesto y guardé mis hojas en la carpeta")));
+  needs.push([()=>st.mood,"elegir cómo te fue"]);needW("learn",15,"lo aprendido");needW("hard",12,"lo difícil");needC("sport","plan de la tarde");needC("tidy","ordenar");
+  needs.push([()=>STUDY.slice(0,5).every(x=>isDone(n,x.id)),"completar los otros 5 bloques"]);
+ }
+ const msg=el("p",{}),btn=el("button",{class:"btn big"},"🏁 Completar bloque");add(card(null,msg,btn));
+ refresh=()=>{
+  if(st.chk.adult&&!st.adultXP){st.adultXP=true;addXP(30)}
+  if(st.done){msg.textContent=`Bloque completado ${"⭐".repeat(st.stars)}`;btn.textContent="Volver al día";btn.disabled=false;btn.onclick=()=>go({v:"day",n});return}
+  const pend=qs.filter(q=>!(st.ans[q.id]&&st.ans[q.id].done)).length;
+  const miss=needs.filter(x=>!x[0]()).map(x=>x[1]);if(pend)miss.unshift(`${pend} preguntas`);
+  msg.textContent=miss.length?"Te falta: "+miss.join(" · "):"¡Todo listo!";btn.disabled=miss.length>0;
+  btn.onclick=()=>{const ok=qs.filter(q=>st.ans[q.id].ok&&st.ans[q.id].tries===1).length,p=qs.length?ok/qs.length:1;
+   st.done=true;st.first=ok;st.total=qs.length;st.stars=p>=.8?3:p>=.6?2:1;st.end=null;st.doneOn=today();
+   addXP(50+st.stars*10);if(qs.length&&ok===qs.length)badge("perfect");if(dayDone(n)){addXP(100);toast("🏆 ¡Día completo! +100")}
+   save();checkBadges();party();refresh();hud()}};
+ refresh();
+}
+function report(){
+ let t="MISIÓN GALAXIA 5.º — Informe de avance\n";
+ DAYS.forEach((d,i)=>{if(!S.days[i])return;t+=`\nDía ${i+1} (${d.date}) — ${doneCount(i)}/6 bloques\n`;STUDY.forEach(b=>{const s=S.days[i].b[b.id];if(!s)return;if(s.done&&s.total)t+=`  ${b.n}: ${s.first} de ${s.total} a la primera (${Math.round(s.first/s.total*100)} %) — ${rate(s)}\n`;if(s.mood)t+=`  Ánimo: ${s.mood}\n`;Object.values(s.text||{}).forEach(x=>{if(x.trim())t+=`  [${b.n}] ${x.trim()}\n`})})});
+ return t}
+const rate=s=>{const p=s.first/s.total;return p>=.8?"Logrado":p>=.6?"En proceso":"Por reforzar"};
+function vAdult(){
+ add0(el("button",{class:"btn alt",onclick:()=>go({v:"home"})},"← Mapa"),el("h1",{},"Panel del adulto"));
+ const rw=el("input",{type:"text",class:"wide","aria-label":"Recompensa semanal",placeholder:"Ej.: el viernes eliges la película"});rw.value=S.reward;rw.oninput=()=>{S.reward=rw.value;save()};
+ const un=el("input",{type:"checkbox"});un.checked=S.unlock;un.onchange=()=>{S.unlock=un.checked;save()};
+ add0(card("Ajustes",el("p",{},"Recompensa de la semana"),rw,el("label",{class:"chk"},un,el("span",{},"Abrir todos los días (para revisar o adelantar)"))));
+ const rows=DAYS.map((d,i)=>el("tr",{},el("td",{},`${i+1} · ${d.date.slice(8)} dic`),STUDY.slice(0,5).map(b=>{const s=S.days[i]&&S.days[i].b[b.id];return el("td",{},s&&s.done?`${s.first}/${s.total} (${Math.round(s.first/s.total*100)} %) ${rate(s)}`:"—")})));
+ add0(card("Resultados: aciertos a la primera",el("p",{},"Logrado: 80 % o más · En proceso: 60–79 % · Por reforzar: menos de 60 %."),el("div",{class:"scroll"},el("table",{},el("tr",{},["Día",...STUDY.slice(0,5).map(b=>b.n)].map(x=>el("th",{},x))),rows))));
+ const out=el("textarea",{rows:8,"aria-label":"Informe o código de respaldo"});
+ const copy=t=>{out.value=t;out.select();try{navigator.clipboard.writeText(t).then(()=>toast("Copiado ✅"),()=>toast("Selecciona el texto y cópialo."))}catch(e){toast("Selecciona el texto y cópialo.")}};
+ let armed=false;
+ add0(card("Informe, textos y respaldo",el("p",{},"El avance se guarda solo en este navegador. Para pasarlo a otro equipo, copia el código, pégalo allí y pulsa Restaurar."),el("div",{class:"row"},el("button",{class:"btn",onclick:()=>copy(report())},"📋 Copiar informe"),el("button",{class:"btn alt",onclick:()=>copy(btoa(unescape(encodeURIComponent(JSON.stringify(S)))))},"💾 Copiar código"),el("button",{class:"btn alt",onclick:()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(out.value.trim()))));if(typeof o.xp!=="number"||!o.days)throw 0;S=Object.assign(S,o);save();render();toast("Avance restaurado ✅")}catch(e){toast("Ese código no es válido.")}}},"♻️ Restaurar")),out,
+  el("button",{class:"btn danger",onclick:e=>{if(!armed){armed=true;e.target.textContent="Pulsa otra vez para borrar TODO";return}S={xp:0,avatar:"🧑‍🚀",days:{},combo:0,best:0,badges:{},extra:0,mathOk:0,reward:"",unlock:false,sound:true};save();go({v:"home"})}},"Borrar avance")));
+}
+const add0=(...x)=>app().append(...x);
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+render();
+
+</script></body></html>
